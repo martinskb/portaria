@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { comprimir, jpeg } from '../lib/image'
 
 // Câmera ao vivo em tela cheia. O navegador pede a permissão sozinho; se negar (ou não houver câmera,
@@ -26,7 +27,8 @@ export default function Camera({ onFoto, onFechar }: { onFoto: (b: Blob) => void
     if (v.videoWidth) onFoto(await jpeg(v, v.videoWidth, v.videoHeight))
   }
 
-  return (
+  // Portal no body: dentro do <main> animado, o position:fixed ficaria preso ao tamanho do conteúdo, não da tela.
+  return createPortal(
     <div className="camera">
       {erro ? <p className="erro-cam">{erro}</p> : <video ref={video} autoPlay playsInline muted />}
       <div className="camera-botoes">
@@ -38,6 +40,7 @@ export default function Camera({ onFoto, onFechar }: { onFoto: (b: Blob) => void
         ) : <button type="button" onClick={tirar}>📸 Tirar foto</button>}
         <button type="button" className="cinza" onClick={onFechar}>Cancelar</button>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

@@ -21,7 +21,9 @@
     --sk1: #1b2d35; --sk2: #24404a;
   }
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--pri) 55%, transparent); outline-offset: 2px; }
+.nav a:focus-visible { outline-offset: -3px; }
 body { margin: 0; background: var(--bg) fixed; color: var(--texto); min-height: 100dvh; }
 h1 { font-size: 1.5rem; margin: 8px 0 14px; display: flex; align-items: center; gap: 10px; }
 h2 { font-size: 1.15rem; margin: 18px 0 6px; }
@@ -118,8 +120,8 @@ button.link { width: auto; min-height: 0; background: none; color: var(--pri-tx)
 @keyframes aparecer { from { opacity: 0; } }
 @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
 @keyframes cresce { from { transform: scaleY(0); } }
-main { animation: subir .3s cubic-bezier(.2, .8, .2, 1) both; }
-.lista li { animation: subir .4s cubic-bezier(.2, .8, .2, 1) both; }
+main { animation: subir .3s cubic-bezier(.2, .8, .2, 1) backwards; }
+.lista li { animation: subir .4s cubic-bezier(.2, .8, .2, 1) backwards; }
 .lista li:nth-child(2) { animation-delay: .05s; } .lista li:nth-child(3) { animation-delay: .1s; }
 .lista li:nth-child(4) { animation-delay: .15s; } .lista li:nth-child(n+5) { animation-delay: .2s; }
 button, .botao, .nav a, .lista a { transition: transform .15s, box-shadow .2s, background-color .2s, color .2s; }
