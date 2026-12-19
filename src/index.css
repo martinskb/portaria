@@ -204,3 +204,5 @@ button.claro { background: var(--tile); color: var(--pri-tx); }
   .pontos { display: flex; }
   .cartao-login { margin: 0 auto; align-self: center; box-shadow: var(--sombra); max-width: 400px; }
 }
+
+.mini-bt { min-height: 36px; padding: 0 12px; font-size: .85rem; width: auto; }

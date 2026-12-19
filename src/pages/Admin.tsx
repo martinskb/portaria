@@ -8,7 +8,7 @@ import Icon from './Icon'
 // Aspas CSV; texto começando com = + - @ ganha ' na frente para o Excel não executar como fórmula.
 const aspas = (v: string | null) => `"${(/^[=+\-@\t\r]/.test(v ?? '') ? "'" : '') + (v ?? '').replace(/"/g, '""')}"`
 const data = (iso: string | null) => (iso ? new Date(iso).toLocaleString('pt-BR') : '')
-type Pessoa = { id: string; nome: string; papel: 'admin' | 'porteiro' }
+type Pessoa = { id: string; nome: string; papel: 'admin' | 'porteiro'; ativo: boolean }
 
 export default function Admin() {
   const { nomes, recarregar } = useAuth()
@@ -20,7 +20,7 @@ export default function Admin() {
   const [verLista, setVerLista] = useState(false)
 
   async function carregarPessoas() {
-    const { data: rows, error } = await supabase.from('perfis').select('id, nome, papel').order('nome')
+    const { data: rows, error } = await supabase.from('perfis').select('id, nome, papel, ativo').order('nome')
     if (error) return toast.erro(error.message)
     setPessoas(rows as Pessoa[])
   }
@@ -28,6 +28,17 @@ export default function Admin() {
   async function alternarLista() {
     if (!verLista) await carregarPessoas()
     setVerLista(!verLista)
+  }
+
+  async function desativar(p: Pessoa) {
+    if (!confirm(`Desativar ${p.nome}? Essa pessoa não conseguirá mais entrar.`)) return
+    const { error } = await supabase.functions.invoke('criar-usuario', { body: { desativar: p.id } })
+    if (error) {
+      const corpo = await (error as { context?: Response }).context?.json().catch(() => null)
+      return toast.erro(corpo?.erro ?? error.message)
+    }
+    toast.ok(`${p.nome} foi desativado`)
+    carregarPessoas()
   }
 
   async function exportar() {
@@ -87,7 +98,8 @@ export default function Admin() {
           {verLista && pessoas && (
             <ul className="pessoas">
               {pessoas.map((p) => (
-                <li key={p.id}><span className="av">{p.nome.slice(0, 1).toUpperCase()}</span><span className="nm">{p.nome}</span><span className={`pill ${p.papel === 'admin' ? 'pend' : 'ok'}`}>{p.papel === 'admin' ? 'Admin' : 'Porteiro'}</span></li>
+                <li key={p.id}><span className="av">{p.nome.slice(0, 1).toUpperCase()}</span><span className="nm">{p.nome}</span><span className={`pill ${p.papel === 'admin' ? 'pend' : 'ok'}`}>{!p.ativo ? 'Desativado' : p.papel === 'admin' ? 'Admin' : 'Porteiro'}</span>
+                  {p.papel === 'porteiro' && p.ativo && <button type="button" className="claro mini-bt" onClick={() => desativar(p)}>Desativar</button>}</li>
               ))}
               {!pessoas.length && <li className="centro">Ninguém cadastrado</li>}
             </ul>
