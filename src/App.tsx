@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import { useAuth } from './lib/auth'
@@ -11,6 +12,7 @@ import Icon from './pages/Icon'
 export default function App() {
   const { perfil, isAdmin, carregando, erro } = useAuth()
   const { pathname } = useLocation()
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname]) // tela nova começa no topo, não onde a anterior parou
   if (carregando) return <p className="centro" role="status" aria-busy="true">Carregando…</p>
   if (!perfil) return <Login erro={erro} />
   return (
