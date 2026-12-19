@@ -1,0 +1,33 @@
+// Edge Function: o admin cria a conta de um porteiro. Só ela usa a chave service_role (que nunca vai ao app).
+// Publicar com "Verify JWT" DESLIGADO: a função confere sozinha quem chamou e se é admin.
+import { createClient } from 'npm:@supabase/supabase-js@2'
+
+const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type' }
+const resp = (status: number, corpo: object) =>
+  new Response(JSON.stringify(corpo), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  const url = Deno.env.get('SUPABASE_URL')!
+  const quem = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } })
+  const { data: { user } } = await quem.auth.getUser()
+  if (!user) return resp(401, { erro: 'Sessão inválida' })
+
+  const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+  const { data: eu } = await admin.from('perfis').select('condominio_id, papel').eq('id', user.id).maybeSingle()
+  if (eu?.papel !== 'admin') return resp(403, { erro: 'Só o admin pode criar usuários' })
+
+  const { email, nome, senha } = await req.json().catch(() => ({}))
+  if (!/^[a-z0-9._-]{2,30}@[a-z0-9.-]+$/.test(email ?? '') || !nome?.trim() || (senha ?? '').length < 6)
+    return resp(400, { erro: 'Dados inválidos: usuário, nome e senha de 6+ caracteres' })
+
+  const { data, error } = await admin.auth.admin.createUser({ email, password: senha, email_confirm: true })
+  if (error) return resp(400, { erro: error.message.includes('already') ? 'Esse usuário já existe' : error.message })
+
+  const { error: e2 } = await admin.from('perfis').insert({ id: data.user.id, condominio_id: eu.condominio_id, nome: nome.trim(), papel: 'porteiro' })
+  if (e2) {
+    await admin.auth.admin.deleteUser(data.user.id) // não deixa conta sem perfil
+    return resp(400, { erro: e2.message })
+  }
+  return resp(200, { ok: true })
+})
