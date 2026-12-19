@@ -38,9 +38,9 @@ export default function Registrar() {
       const up = await supabase.storage.from('encomendas').upload(path, foto, { contentType: 'image/jpeg' })
       if (up.error) throw up.error
       const { error } = await supabase.from('encomendas').insert({
-        id, condominio_id: perfil!.condominio_id, apartamento: unidade, destinatario: destinatario.trim(),
+        id, condominio_id: perfil!.condominio_id, apartamento: unidade, destinatario: destinatario.trim().slice(0, 120),
         transportadora: transportadora.trim() || null, observacao: observacao.trim() || null,
-        foto_path: path, recebido_por: perfil!.id,
+        foto_path: path,
       })
       if (error) throw error
       toast.ok(`Encomenda ${unidade} registrada para ${destinatario.trim()}`)

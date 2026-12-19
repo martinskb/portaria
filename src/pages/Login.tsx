@@ -13,7 +13,7 @@ export default function Login({ erro: erroPerfil }: { erro: string | null }) {
   async function entrar(e: FormEvent) {
     e.preventDefault()
     setEnviando(true)
-    const { error } = await supabase.auth.signInWithPassword({ email: usuario.trim().toLowerCase() + DOMINIO, password: senha })
+    const { error } = await supabase.auth.signInWithPassword({ email: usuario.trim().toLowerCase().split('@')[0] + DOMINIO, password: senha })
     setErro(!error ? null : error.code === 'invalid_credentials' ? 'Usuário ou senha incorretos' : `Erro: ${error.message}`)
     if (error) setTremer((n) => n + 1)
     setEnviando(false)

@@ -73,7 +73,7 @@ export default function Admin() {
         <section className="cartao form">
           <h2>Planilha</h2>
           <button onClick={exportar} disabled={baixando}><Icon n="sheet" />{baixando ? 'Preparando…' : 'Baixar últimos 30 dias'}</button>
-          <small>Traz tudo que está guardado: as retiradas dos últimos 30 dias e as encomendas ainda pendentes. As retiradas são apagadas sozinhas 30 dias depois da retirada.</small>
+          <small>Traz tudo que está guardado: as retiradas dos últimos 30 dias e as encomendas ainda pendentes. As retiradas são apagadas sozinhas 30 dias depois da retirada. O arquivo contém dados pessoais (nomes e apartamentos): guarde com cuidado e apague depois de usar.</small>
         </section>
         <section className="cartao form">
           <h2>Porteiros</h2>

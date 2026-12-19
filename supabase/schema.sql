@@ -15,9 +15,9 @@ create table encomendas (
   id uuid primary key default gen_random_uuid(),
   condominio_id uuid not null references condominios(id),
   apartamento text not null check (apartamento ~ '^[A-Z]-[0-9]{1,4}$'), -- digitado pelo porteiro, ex.: A-101
-  destinatario text not null,
+  destinatario text not null check (length(destinatario) <= 120),
   transportadora text,
-  observacao text,
+  observacao text check (length(observacao) <= 500),
   foto_path text not null,
   recebido_por uuid not null default auth.uid() references perfis(id),
   recebido_em timestamptz not null default now(),
@@ -38,7 +38,8 @@ $$ select coalesce((select papel = 'admin' from perfis where id = auth.uid()), f
 
 -- Projetos novos do Supabase não liberam tabelas novas sozinhos; o RLS abaixo é quem restringe.
 grant select on condominios, perfis to authenticated;
-grant select, insert, update, delete on encomendas to authenticated;
+grant select, update, delete on encomendas to authenticated;
+grant insert (id, condominio_id, apartamento, destinatario, transportadora, observacao, foto_path) on encomendas to authenticated; -- datas e quem recebeu são automáticos
 grant select, insert on perfis to service_role; -- a função criar-usuario grava o perfil do porteiro
 
 alter table condominios enable row level security;

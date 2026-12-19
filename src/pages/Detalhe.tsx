@@ -18,10 +18,11 @@ export default function Detalhe() {
   const [unidade, setUnidade] = useState('')
   const toast = useToast()
   const [enviando, setEnviando] = useState(false)
+  const [falha, setFalha] = useState<string | null>(null)
   const [pergunta, setPergunta] = useState<'baixa' | 'apagar' | null>(null)
 
   useEffect(() => {
-    supabase.from('encomendas').select('*').eq('id', id!).maybeSingle().then(({ data }) => setE(data))
+    supabase.from('encomendas').select('*').eq('id', id!).maybeSingle().then(({ data, error }) => { setFalha(error?.message ?? null); setE(data) })
   }, [id])
 
   async function baixa() {
@@ -33,16 +34,18 @@ export default function Detalhe() {
 
   async function apagar() {
     setPergunta(null)
-    const f = await supabase.storage.from('encomendas').remove([e!.foto_path])
-    const { error } = f.error ? { error: f.error } : await supabase.from('encomendas').delete().eq('id', id!)
-    if (error) toast.erro(error.message); else { toast.ok('Encomenda apagada'); nav('/') }
+    const { data, error } = await supabase.from('encomendas').delete().eq('id', id!).select('id')
+    if (error || !data?.length) return toast.erro(error?.message ?? 'Sem permissão para apagar')
+    await supabase.storage.from('encomendas').remove([e!.foto_path])
+    toast.ok('Encomenda apagada'); nav('/')
   }
 
   if (e === undefined) return <div aria-busy="true"><div className="grande sk" /><div className="sk sk-linha" /><div className="sk sk-linha" /></div>
+  if (falha) return <p className="centro erro" role="alert">Não foi possível carregar: {falha}</p>
   if (e === null) return <p className="centro">Encomenda não encontrada</p>
   return (
     <div className="detalhe estreita">
-      <div className="titulo"><button className="voltar" onClick={() => nav(-1)} aria-label="Voltar"><Icon n="back" /></button><h1>{e.apartamento} · {e.destinatario}</h1></div>
+      <div className="titulo"><button className="voltar" onClick={() => (history.state?.idx > 0 ? nav(-1) : nav('/'))} aria-label="Voltar"><Icon n="back" /></button><h1>{e.apartamento} · {e.destinatario}</h1></div>
       <Foto path={e.foto_path} className="grande" />
       <div className="info">
         <span className={`pill ${e.retirado_em ? 'ok' : 'pend'}`}>{e.retirado_em ? 'Retirada' : 'Aguardando retirada'}</span>

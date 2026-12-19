@@ -38,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // Callback sem await: o supabase-js trava se fizer chamadas dentro dele.
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => { buscar(s?.user.id).then(setState) })
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => { buscar(s?.user.id).then((n) => setState((prev) => (s && n.erro && prev.perfil ? prev : n))) })
     return () => data.subscription.unsubscribe()
   }, [])
 

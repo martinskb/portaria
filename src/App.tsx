@@ -11,7 +11,7 @@ import Icon from './pages/Icon'
 export default function App() {
   const { perfil, isAdmin, carregando, erro } = useAuth()
   const { pathname } = useLocation()
-  if (carregando) return <p className="centro">Carregando…</p>
+  if (carregando) return <p className="centro" role="status" aria-busy="true">Carregando…</p>
   if (!perfil) return <Login erro={erro} />
   return (
     <div className="app">

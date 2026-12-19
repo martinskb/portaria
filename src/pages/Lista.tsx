@@ -26,9 +26,10 @@ export default function Lista({ modo }: { modo: 'pendentes' | 'historico' }) {
       })
   }, [pend, modo])
 
-  const termo = busca.trim().toLowerCase()
+  const limpa = (t: string) => t.toLowerCase().replace(/[^a-z0-9 ]/g, '')
+  const termo = limpa(busca.trim())
   const vis = (itens ?? []).filter((e) =>
-    [e.destinatario, e.transportadora, e.retirado_por_nome, e.apartamento].join(' ').toLowerCase().includes(termo))
+    limpa([e.destinatario, e.transportadora, e.retirado_por_nome, e.apartamento].join(' ')).includes(termo))
 
   return (
     <>
