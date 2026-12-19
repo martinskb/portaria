@@ -44,7 +44,8 @@ npm run build    # gera dist/
 *Workers & Pages → Create → Pages → Connect to Git*, escolha este repositório:
 - Build command: `npm run build`
 - Output directory: `dist`
-- Variáveis: `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`
+- Variáveis de **build** (não só de execução): `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. Sem elas o app mostra "Configuração ausente".
+- Se o projeto for um Worker (workers.dev), o `wrangler.jsonc` já aponta `dist` e faz o fallback de rotas do app (SPA). O endereço `nome.conta.workers.dev` usa o subdomínio da conta; para um endereço próprio, use um domínio personalizado.
 
 Os cabeçalhos de segurança estão em `public/_headers`. Depois do primeiro deploy, abra o app e confira o console do navegador por bloqueios de CSP. A câmera exige HTTPS (a Cloudflare já fornece).
 
