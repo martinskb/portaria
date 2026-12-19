@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { supabase, type Encomenda } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { DOMINIO } from '../lib/config'
@@ -17,18 +17,15 @@ export default function Admin() {
   const [criando, setCriando] = useState(false)
   const [baixando, setBaixando] = useState(false)
   const [pessoas, setPessoas] = useState<Pessoa[] | null>(null)
-  const [verLista, setVerLista] = useState(false)
 
   async function carregarPessoas() {
-    const { data: rows, error } = await supabase.from('perfis').select('id, nome, papel, ativo').order('nome')
-    if (error) return toast.erro(error.message)
-    setPessoas(rows as Pessoa[])
+    let r = await supabase.from('perfis').select('id, nome, papel, ativo').order('nome')
+    // Banco ainda sem a coluna "ativo" (migração desativar.sql não rodada): lista sem ela.
+    if (r.error) r = await supabase.from('perfis').select('id, nome, papel').order('nome') as typeof r
+    if (r.error) return toast.erro(r.error.message)
+    setPessoas((r.data as Pessoa[]).map((p) => ({ ...p, ativo: p.ativo ?? true })))
   }
-
-  async function alternarLista() {
-    if (!verLista) await carregarPessoas()
-    setVerLista(!verLista)
-  }
+  useEffect(() => { carregarPessoas() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function desativar(p: Pessoa) {
     if (!confirm(`Desativar ${p.nome}? Essa pessoa não conseguirá mais entrar.`)) return
@@ -74,7 +71,7 @@ export default function Admin() {
     toast.ok(`Porteiro "${usuario}" criado. Já pode entrar com a senha definida.`)
     setNovo({ usuario: '', nome: '', senha: '' })
     recarregar()
-    if (verLista) carregarPessoas()
+    carregarPessoas()
   }
 
   return (
@@ -94,8 +91,8 @@ export default function Admin() {
             <label className="in"><span>Senha (mínimo 6 caracteres)</span><input required minLength={6} value={novo.senha} onChange={(e) => setNovo({ ...novo, senha: e.target.value })} /></label>
             <button disabled={criando}><Icon n="check" />{criando ? 'Criando…' : 'Criar porteiro'}</button>
           </form>
-          <button type="button" className="claro" onClick={alternarLista}><Icon n="users" />{verLista ? 'Esconder lista' : 'Ver quem está cadastrado'}</button>
-          {verLista && pessoas && (
+          <h3 className="sub"><Icon n="users" />Cadastrados{pessoas && <span className="cont">{pessoas.length}</span>}</h3>
+          {pessoas && (
             <ul className="pessoas">
               {pessoas.map((p) => (
                 <li key={p.id}><span className="av">{p.nome.slice(0, 1).toUpperCase()}</span><span className="nm">{p.nome}</span><span className={`pill ${p.papel === 'admin' ? 'pend' : 'ok'}`}>{!p.ativo ? 'Desativado' : p.papel === 'admin' ? 'Admin' : 'Porteiro'}</span>
