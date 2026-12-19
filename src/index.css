@@ -8,6 +8,7 @@
   --nav: #0d4a47; --nav-tx: #a9d2cd; --nav-on: #e6f5f2; --nav-on-tx: #0d4a47; --side: #eef4f6;
   --tile: linear-gradient(135deg, #d9eef0, #eaf6f3); --sombra: 0 2px 14px rgba(23, 96, 111, .08);
   --sk1: #e1eaed; --sk2: #eef4f6;
+  --err-bg: #fde4e4; --err-tx: #9b1c1c;
   font: 18px/1.35 system-ui, 'Segoe UI', Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -19,6 +20,7 @@
     --nav: #123338; --nav-tx: #8fb8b8; --nav-on: #25545a; --nav-on-tx: #e6f5f2; --side: #101e24;
     --tile: linear-gradient(135deg, #1c3a42, #17303a); --sombra: 0 2px 14px rgba(0, 0, 0, .35);
     --sk1: #1b2d35; --sk2: #24404a;
+    --err-bg: #3a1a1a; --err-tx: #ffb4b4;
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -51,9 +53,7 @@ button:disabled { opacity: .6; }
 button.verde { background: var(--verde); }
 button.perigo { background: var(--vermelho); margin-top: 16px; }
 button.link { width: auto; min-height: 0; background: none; color: var(--pri-tx); padding: 6px 4px; text-decoration: underline; }
-.form, .login { display: flex; flex-direction: column; gap: 14px; }
-.login { max-width: 380px; margin: 16vh auto 0; padding: 24px; }
-.login h1 { justify-content: center; }
+.form { display: flex; flex-direction: column; gap: 14px; }
 .in { display: flex; flex-direction: column; gap: 6px; }
 .in > span { font-weight: 600; font-size: .85rem; color: var(--mut); }
 .cartao { background: var(--card); border-radius: 22px; padding: 16px; box-shadow: var(--sombra); }
@@ -158,3 +158,49 @@ input[type="search"]::-webkit-search-cancel-button { appearance: none; }
 .confirma p { margin: 0; font-size: 1.15rem; font-weight: 600; }
 .confirma .botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .confirma .botoes button { margin: 0; }
+
+/* Avisos (toasts): verde = deu certo, vermelho = falhou */
+.toasts { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(calc(100% - 24px), 440px); z-index: 30; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; font-weight: 600; font-size: .95rem; box-shadow: 0 10px 30px rgba(0, 0, 0, .2); animation: descer .35s cubic-bezier(.2, .8, .2, 1) both; border: 1.5px solid transparent; }
+.toast.ok { background: var(--ok-bg); color: var(--ok-tx); border-color: color-mix(in srgb, var(--ok-tx) 35%, transparent); }
+.toast.erro { background: var(--err-bg); color: var(--err-tx); border-color: color-mix(in srgb, var(--err-tx) 35%, transparent); }
+.toast.saindo { animation: sair .25s ease-in both; }
+.toast-ic { width: 30px; height: 30px; border-radius: 50%; background: currentColor; display: grid; place-items: center; flex: none; animation: pop .4s .1s both; }
+.toast-ic .ic { color: var(--card); width: 18px; height: 18px; stroke-width: 3; }
+@keyframes descer { from { opacity: 0; transform: translateY(-14px) scale(.96); } }
+@keyframes sair { to { opacity: 0; transform: translateY(-10px); } }
+
+/* Lista de pessoas (admin) */
+button.claro { background: var(--tile); color: var(--pri-tx); }
+.pessoas { display: flex; flex-direction: column; gap: 6px; animation: subir .3s both; }
+.pessoas li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: color-mix(in srgb, var(--pri) 7%, transparent); }
+.pessoas .av { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--pri), #3aa39b); color: #fff; display: grid; place-items: center; font-weight: 700; flex: none; }
+.pessoas .nm { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+
+/* Tela de login */
+.entrada { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+.marca { background: linear-gradient(160deg, #0d4a47, #17606f 60%, #1f8a8a); color: #fff; padding: 36px 28px 64px; border-radius: 0 0 36px 36px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; position: relative; overflow: hidden; }
+.marca::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255, 255, 255, .07); }
+.marca h1 { margin: 0; font-size: 2rem; }
+.marca p { margin: 0; opacity: .85; max-width: 32ch; }
+.logo-grande { width: 68px; height: 68px; border-radius: 22px; background: rgba(255, 255, 255, .16); display: grid; place-items: center; animation: flutuar 3.5s ease-in-out infinite; }
+.logo-grande .ic { width: 38px; height: 38px; }
+.pontos { display: none; margin-top: 18px; flex-direction: column; gap: 12px; }
+.pontos li { display: flex; align-items: center; gap: 12px; opacity: .92; }
+.cartao-login { background: var(--card); width: calc(100% - 32px); max-width: 420px; margin: -36px auto 24px; padding: 24px; border-radius: 26px; box-shadow: 0 16px 40px rgba(0, 0, 0, .18); display: flex; flex-direction: column; gap: 14px; position: relative; animation: subir .5s .1s cubic-bezier(.2, .8, .2, 1) backwards; align-self: start; }
+.cartao-login h2 { margin: 0; font-size: 1.5rem; }
+.cartao-login .mut { margin-top: -8px; }
+.cartao-login.tremer { animation: tremer .4s; }
+.campo { display: flex; align-items: center; gap: 10px; padding: 0 14px; border: 2px solid var(--line); border-radius: 16px; background: var(--input); color: var(--mut); transition: border-color .2s, box-shadow .2s; }
+.campo:focus-within { border-color: var(--pri); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pri) 20%, transparent); color: var(--pri-tx); }
+.campo input { border: 0; background: none; padding: 0; box-shadow: none !important; min-height: 52px; }
+@keyframes flutuar { 50% { transform: translateY(-6px); } }
+@keyframes tremer { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@media (min-width: 900px) {
+  .entrada { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+  .marca { border-radius: 0 44px 44px 0; padding: 64px; justify-content: center; align-items: flex-start; }
+  .marca h1 { font-size: 3rem; }
+  .marca p { font-size: 1.2rem; }
+  .pontos { display: flex; }
+  .cartao-login { margin: 0 auto; align-self: center; box-shadow: var(--sombra); max-width: 400px; }
+}

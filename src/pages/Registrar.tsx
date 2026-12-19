@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth'
 import Apto from './Apto'
 import Camera from './Camera'
 import Icon from './Icon'
+import { useToast } from '../lib/toast'
 
 export default function Registrar() {
   const { perfil } = useAuth()
@@ -16,7 +17,7 @@ export default function Registrar() {
   const [destinatario, setDestinatario] = useState('')
   const [transportadora, setTransportadora] = useState('')
   const [observacao, setObservacao] = useState('')
-  const [erro, setErro] = useState<string | null>(null)
+  const toast = useToast()
   const [enviando, setEnviando] = useState(false)
 
   function escolherFoto(f: Blob) {
@@ -24,13 +25,13 @@ export default function Registrar() {
     setFoto(f)
     setPreview(URL.createObjectURL(f))
     setCameraAberta(false)
+    toast.ok('Foto capturada')
   }
 
   async function salvar(e: FormEvent) {
     e.preventDefault()
-    if (!foto) return setErro('Tire a foto do produto')
+    if (!foto) return toast.erro('Tire a foto do produto antes de registrar')
     setEnviando(true)
-    setErro(null)
     try {
       const id = crypto.randomUUID()
       const path = `${perfil!.condominio_id}/${id}.jpg`
@@ -42,9 +43,10 @@ export default function Registrar() {
         foto_path: path, recebido_por: perfil!.id,
       })
       if (error) throw error
+      toast.ok(`Encomenda ${unidade} registrada para ${destinatario.trim()}`)
       nav('/')
     } catch (err) {
-      setErro((err as Error).message)
+      toast.erro(`Não foi possível registrar: ${(err as Error).message}`)
       setEnviando(false)
     }
   }
@@ -62,7 +64,6 @@ export default function Registrar() {
       <label className="in"><span>Transportadora (opcional)</span><input placeholder="Mercado Livre, Shopee…" value={transportadora} onChange={(e) => setTransportadora(e.target.value)} /></label>
       <label className="in"><span>Observação (opcional)</span><textarea value={observacao} onChange={(e) => setObservacao(e.target.value)} /></label>
       <button disabled={enviando}><Icon n="check" />{enviando ? 'Salvando…' : 'Registrar chegada'}</button>
-      {erro && <p className="erro">{erro}</p>}
     </form>
   )
 }

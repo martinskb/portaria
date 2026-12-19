@@ -2,24 +2,41 @@ import { useState, type FormEvent } from 'react'
 import { supabase, type Encomenda } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { DOMINIO } from '../lib/config'
+import { useToast } from '../lib/toast'
 import Icon from './Icon'
 
 // Aspas CSV; texto começando com = + - @ ganha ' na frente para o Excel não executar como fórmula.
 const aspas = (v: string | null) => `"${(/^[=+\-@\t\r]/.test(v ?? '') ? "'" : '') + (v ?? '').replace(/"/g, '""')}"`
 const data = (iso: string | null) => (iso ? new Date(iso).toLocaleString('pt-BR') : '')
+type Pessoa = { id: string; nome: string; papel: 'admin' | 'porteiro' }
 
 export default function Admin() {
   const { nomes, recarregar } = useAuth()
-  const [erro, setErro] = useState<string | null>(null)
+  const toast = useToast()
   const [novo, setNovo] = useState({ usuario: '', nome: '', senha: '' })
-  const [ok, setOk] = useState<string | null>(null)
+  const [criando, setCriando] = useState(false)
+  const [baixando, setBaixando] = useState(false)
+  const [pessoas, setPessoas] = useState<Pessoa[] | null>(null)
+  const [verLista, setVerLista] = useState(false)
+
+  async function carregarPessoas() {
+    const { data: rows, error } = await supabase.from('perfis').select('id, nome, papel').order('nome')
+    if (error) return toast.erro(error.message)
+    setPessoas(rows as Pessoa[])
+  }
+
+  async function alternarLista() {
+    if (!verLista) await carregarPessoas()
+    setVerLista(!verLista)
+  }
 
   async function exportar() {
-    setErro(null)
+    setBaixando(true)
     // Tudo que está guardado: retiradas dos últimos 30 dias (o resto some sozinho) e as ainda pendentes.
     // shortcut: o Supabase corta em 1000 linhas por consulta; 30 dias de portaria não chegam nisso.
     const { data: rows, error } = await supabase.from('encomendas').select('*').order('recebido_em')
-    if (error) return setErro(error.message)
+    setBaixando(false)
+    if (error) return toast.erro(`Não foi possível baixar: ${error.message}`)
     const linhas = [['Chegada', 'Apartamento', 'Para', 'Transportadora', 'Observação', 'Recebida por', 'Retirada em', 'Retirada por', 'Apto de quem retirou', 'Baixa por']]
       .concat((rows as Encomenda[]).map((e) => [data(e.recebido_em), e.apartamento, e.destinatario, e.transportadora ?? '', e.observacao ?? '',
         nomes[e.recebido_por] ?? '', data(e.retirado_em), e.retirado_por_nome ?? '', e.retirado_apartamento ?? '', nomes[e.baixa_por ?? ''] ?? '']))
@@ -30,20 +47,23 @@ export default function Admin() {
     a_.download = `encomendas-${new Date().toISOString().slice(0, 10)}.csv`
     a_.click()
     URL.revokeObjectURL(a_.href)
+    toast.ok(`Planilha baixada: ${rows.length} encomendas`)
   }
 
   async function criarPorteiro(e: FormEvent) {
     e.preventDefault()
-    setErro(null); setOk(null)
+    setCriando(true)
     const usuario = novo.usuario.trim().toLowerCase()
     const { error } = await supabase.functions.invoke('criar-usuario', { body: { email: usuario + DOMINIO, nome: novo.nome.trim(), senha: novo.senha } })
+    setCriando(false)
     if (error) {
       const corpo = await (error as { context?: Response }).context?.json().catch(() => null)
-      return setErro(corpo?.erro ?? error.message)
+      return toast.erro(corpo?.erro ?? error.message)
     }
-    setOk(`Porteiro "${usuario}" criado. Entra com esse usuário e a senha que você definiu.`)
+    toast.ok(`Porteiro "${usuario}" criado. Já pode entrar com a senha definida.`)
     setNovo({ usuario: '', nome: '', senha: '' })
     recarregar()
+    if (verLista) carregarPessoas()
   }
 
   return (
@@ -52,7 +72,7 @@ export default function Admin() {
       <div className="admin">
         <section className="cartao form">
           <h2>Planilha</h2>
-          <button onClick={exportar}><Icon n="sheet" />Baixar últimos 30 dias</button>
+          <button onClick={exportar} disabled={baixando}><Icon n="sheet" />{baixando ? 'Preparando…' : 'Baixar últimos 30 dias'}</button>
           <small>Traz tudo que está guardado: as retiradas dos últimos 30 dias e as encomendas ainda pendentes. As retiradas são apagadas sozinhas 30 dias depois da retirada.</small>
         </section>
         <section className="cartao form">
@@ -61,13 +81,19 @@ export default function Admin() {
             <label className="in"><span>Usuário</span><input required placeholder="joao" pattern="[a-z0-9._\-]{2,30}" title="Letras minúsculas e números, sem espaço" autoCapitalize="none" value={novo.usuario} onChange={(e) => setNovo({ ...novo, usuario: e.target.value })} /></label>
             <label className="in"><span>Nome (aparece nas encomendas)</span><input required value={novo.nome} onChange={(e) => setNovo({ ...novo, nome: e.target.value })} /></label>
             <label className="in"><span>Senha (mínimo 6 caracteres)</span><input required minLength={6} value={novo.senha} onChange={(e) => setNovo({ ...novo, senha: e.target.value })} /></label>
-            <button>Criar porteiro</button>
+            <button disabled={criando}><Icon n="check" />{criando ? 'Criando…' : 'Criar porteiro'}</button>
           </form>
-          {ok && <p className="ok">{ok}</p>}
-          <small>Já cadastrados: {Object.values(nomes).join(', ')}</small>
+          <button type="button" className="claro" onClick={alternarLista}><Icon n="users" />{verLista ? 'Esconder lista' : 'Ver quem está cadastrado'}</button>
+          {verLista && pessoas && (
+            <ul className="pessoas">
+              {pessoas.map((p) => (
+                <li key={p.id}><span className="av">{p.nome.slice(0, 1).toUpperCase()}</span><span className="nm">{p.nome}</span><span className={`pill ${p.papel === 'admin' ? 'pend' : 'ok'}`}>{p.papel === 'admin' ? 'Admin' : 'Porteiro'}</span></li>
+              ))}
+              {!pessoas.length && <li className="centro">Ninguém cadastrado</li>}
+            </ul>
+          )}
         </section>
       </div>
-      {erro && <p className="erro">{erro}</p>}
     </div>
   )
 }

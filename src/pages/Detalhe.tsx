@@ -7,6 +7,7 @@ import { fmt } from './Lista'
 import Apto from './Apto'
 import Icon from './Icon'
 import Confirma from './Confirma'
+import { useToast } from '../lib/toast'
 
 export default function Detalhe() {
   const { id } = useParams()
@@ -15,7 +16,7 @@ export default function Detalhe() {
   const [e, setE] = useState<Encomenda | null | undefined>()
   const [nome, setNome] = useState('')
   const [unidade, setUnidade] = useState('')
-  const [erro, setErro] = useState<string | null>(null)
+  const toast = useToast()
   const [enviando, setEnviando] = useState(false)
   const [pergunta, setPergunta] = useState<'baixa' | 'apagar' | null>(null)
 
@@ -27,14 +28,14 @@ export default function Detalhe() {
     setPergunta(null)
     setEnviando(true)
     const { error } = await supabase.rpc('dar_baixa', { p_id: id, p_nome: nome, p_apartamento: unidade })
-    if (error) { setErro(error.message); setEnviando(false) } else nav('/')
+    if (error) { toast.erro(error.message); setEnviando(false) } else { toast.ok(`Retirada registrada: ${nome.trim()} (${unidade})`); nav('/') }
   }
 
   async function apagar() {
     setPergunta(null)
     const f = await supabase.storage.from('encomendas').remove([e!.foto_path])
     const { error } = f.error ? { error: f.error } : await supabase.from('encomendas').delete().eq('id', id!)
-    if (error) setErro(error.message); else nav('/')
+    if (error) toast.erro(error.message); else { toast.ok('Encomenda apagada'); nav('/') }
   }
 
   if (e === undefined) return <div aria-busy="true"><div className="grande sk" /><div className="sk sk-linha" /><div className="sk sk-linha" /></div>
@@ -58,7 +59,6 @@ export default function Detalhe() {
             <button className="verde" disabled={enviando}><Icon n="check" />{enviando ? 'Salvando…' : 'Confirmar retirada'}</button>
           </form>
         )}
-        {erro && <p className="erro">{erro}</p>}
         {pergunta === 'baixa' && <Confirma texto={`Confirmar retirada por ${nome.trim()} (${unidade})?`} ok="Confirmar" onSim={baixa} onNao={() => setPergunta(null)} />}
         {pergunta === 'apagar' && <Confirma perigo texto="Apagar esta encomenda e a foto? Não dá para desfazer." ok="Apagar" onSim={apagar} onNao={() => setPergunta(null)} />}
         {isAdmin && <button className="perigo" onClick={() => setPergunta('apagar')}>Apagar encomenda (admin)</button>}
