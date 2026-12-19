@@ -30,6 +30,16 @@ npm run dev      # http://localhost:5173
 npm run build    # gera dist/
 ```
 
+## Checklist de segurança ao montar (faça antes de dar acesso a alguém)
+- [ ] **Authentication → Policies:** senha mínima de 8+ caracteres e proteção contra senha vazada ligada. Contas de teste com senha forte e apagadas depois.
+- [ ] **Chaves:** no app só a chave anon/publishable. A `service_role`/secret fica apenas no Vault do banco (limpeza) e nas Edge Functions. Nada disso em arquivo versionado: `.env*` já está no `.gitignore`.
+- [ ] **Senha do banco** nunca escrita em arquivo do projeto. Se vazar, redefina em *Project Settings → Database*.
+- [ ] **Fotos:** o `schema.sql` já cria o bucket privado, só JPEG até 3 MB.
+- [ ] **Limpeza automática** de 30 dias ligada (`limpeza.sql`) e conferida no dia seguinte.
+- [ ] **Cabeçalhos/CSP** (`public/_headers`) sem bloqueios no console após o deploy.
+- [ ] **Dependências:** `npm audit` limpo antes de cada deploy (o `package.json` fixa `glob` e `minimatch` em versões corrigidas via `overrides`).
+- [ ] **LGPD:** aviso na portaria, prazo máximo para encomendas pendentes e rotina de atendimento ao morador, conforme [LGPD.md](LGPD.md).
+
 ## Deploy na Cloudflare Pages
 *Workers & Pages → Create → Pages → Connect to Git*, escolha este repositório:
 - Build command: `npm run build`
