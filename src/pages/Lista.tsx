@@ -9,6 +9,12 @@ const cache: Record<string, Encomenda[]> = {}
 // eslint-disable-next-line react-refresh/only-export-components
 export const limparCache = () => { for (const k in cache) delete cache[k] }
 
+// Tempo relativo curto ("há 2 h"); em âmbar quando passa de 48 h.
+const rel = (iso: string) => {
+  const m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 6e4))
+  return m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} d`
+}
+
 export default function Lista({ modo }: { modo: 'pendentes' | 'historico' }) {
   const [itens, setItens] = useState<Encomenda[] | null>(null)
   const [erro, setErro] = useState<string | null>(null)
@@ -38,14 +44,14 @@ export default function Lista({ modo }: { modo: 'pendentes' | 'historico' }) {
       {!pend && <small className="aviso">O histórico guarda só os últimos 30 dias.</small>}
       {erro && <p className="erro">{erro}</p>}
       {itens === null && <ul className="lista" aria-busy="true">{[0, 1, 2, 3].map((i) => <li key={i} className="sk-item sk" />)}</ul>}
-      {itens && !vis.length && <p className="centro">{termo ? 'Nada encontrado' : pend ? 'Nenhuma encomenda pendente 🎉' : 'Histórico vazio'}</p>}
+      {itens && !vis.length && <p className="centro">{termo ? 'Nada encontrado' : pend ? 'Nenhuma encomenda pendente' : 'Histórico vazio'}</p>}
       <ul className="lista">
         {vis.map((e) => (
           <li key={e.id}>
             <Link to={`/e/${e.id}`}>
               <Foto path={e.foto_path} className="mini" />
               <div className="tx">
-                <div className="l1"><b>{e.apartamento}</b><span className={`pill ${pend ? 'pend' : 'ok'}`}>{pend ? 'Aguardando' : 'Retirada'}</span></div>
+                <div className="l1"><b>{e.apartamento}</b>{pend ? <span className={`rel${Date.now() - new Date(e.recebido_em).getTime() > 48 * 36e5 ? ' atraso' : ''}`}>{rel(e.recebido_em)}</span> : <span className="pill ok">Retirada</span>}</div>
                 <span>{e.destinatario}</span>
                 <small>{e.transportadora ?? 'Sem transportadora'} · {pend ? fmt(e.recebido_em) : `${fmt(e.retirado_em!)} por ${e.retirado_por_nome}`}</small>
               </div>

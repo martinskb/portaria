@@ -13,7 +13,7 @@ export default function App() {
   const { perfil, isAdmin, carregando, erro } = useAuth()
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname]) // tela nova começa no topo, não onde a anterior parou
-  if (carregando) return <div className="splash" role="status" aria-busy="true"><i>📦</i>Portaria</div>
+  if (carregando) return <div className="splash" role="status" aria-busy="true"><i><Icon n="box" /></i>Portaria</div>
   if (!perfil) return <Login erro={erro} />
   return (
     <div className="app">
