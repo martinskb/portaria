@@ -35,6 +35,7 @@ Deno.serve(async (req) => {
       if (alvo.ativo) return resp(400, { erro: 'Desative antes de apagar' })
       const { error: e3 } = await admin.auth.admin.deleteUser(alvo.id)
       if (e3) return resp(400, { erro: e3.message })
+      await admin.storage.from('avatares').remove([`${alvo.id}.jpg`]) // LGPD: some junto com a conta
     } else return resp(400, { erro: 'Ação inválida' })
     return resp(200, { ok: true })
   }

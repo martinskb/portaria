@@ -6,6 +6,7 @@ import { useToast } from '../lib/toast'
 import Icon from './Icon'
 import Confirma from './Confirma'
 import Folha from './Folha'
+import Avatar from './Avatar'
 
 // Aspas CSV; texto começando com = + - @ ganha ' na frente para o Excel não executar como fórmula.
 const aspas = (v: string | null) => `"${(/^[=+\-@\t\r]/.test(v ?? '') ? "'" : '') + (v ?? '').replace(/"/g, '""')}"`
@@ -104,7 +105,7 @@ export default function Admin() {
               {pessoas.map((p) => (
                 <li key={p.id}>
                   <button type="button" className="pessoa" onClick={() => p.papel === 'porteiro' && setSel(p)} aria-haspopup="dialog" disabled={p.papel !== 'porteiro'}>
-                    <span className="av">{p.nome.slice(0, 1).toUpperCase()}</span><span className="nm">{p.nome}</span>
+                    <Avatar id={p.id} nome={p.nome} /><span className="nm">{p.nome}</span>
                     <span className={`pill ${!p.ativo ? 'off' : p.papel === 'admin' ? 'pend' : 'ok'}`}>{!p.ativo ? 'Desativado' : p.papel === 'admin' ? 'Admin' : 'Porteiro'}</span>
                     {p.papel === 'porteiro' && <span className="seta" aria-hidden="true">›</span>}
                   </button>

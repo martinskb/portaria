@@ -348,3 +348,10 @@ main { animation: aparecer .18s var(--ease) backwards; }
   .lista { grid-template-columns: 1fr; }
   .toasts { bottom: 24px; }
 }
+
+/* Foto de perfil */
+.av { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, var(--pri), #3aa39b); color: #fff; display: grid; place-items: center; font-weight: 600; flex: none; }
+.av.peq { width: 32px; height: 32px; font-size: .85rem; }
+.av.grande-av { width: 64px; height: 64px; font-size: 1.5rem; }
+.eu-bt { margin-left: auto; width: auto; min-height: 44px; background: none; color: var(--mut); gap: 10px; padding: 0 4px; font-weight: 500; }
+.eu-bt .eu { margin: 0; }

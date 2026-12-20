@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import Icon from './Icon'
+import Avatar from './Avatar'
 
 type Pessoa = { id: string; nome: string; papel: 'admin' | 'porteiro'; ativo: boolean }
 
@@ -11,7 +12,7 @@ export default function Folha({ pessoa, ocupado, onFechar, onAcao }: { pessoa: P
     <dialog ref={r} className="folha" onCancel={onFechar} onClick={(e) => e.target === r.current && onFechar()}>
       <div className="corpo">
         <span className="alca" aria-hidden="true" />
-        <div className="cab"><span className="av">{pessoa.nome.slice(0, 1).toUpperCase()}</span>
+        <div className="cab"><Avatar id={pessoa.id} nome={pessoa.nome} />
           <div><b>{pessoa.nome}</b><small>{pessoa.ativo ? 'Porteiro ativo' : 'Desativado: será apagado em 30 dias'}</small></div></div>
         {pessoa.ativo ? (
           <button type="button" disabled={ocupado} className="opcao" onClick={() => onAcao('desativar')}><Icon n="lock" /><span>Desativar<small>Bloqueia o acesso agora</small></span></button>
