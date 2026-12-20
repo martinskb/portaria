@@ -13,6 +13,7 @@ export default defineConfig({
         lang: 'pt-BR',
         start_url: '/',
         display: 'standalone',
+        orientation: 'portrait',
         background_color: '#0b1418',
         theme_color: '#0b1418',
         icons: [
