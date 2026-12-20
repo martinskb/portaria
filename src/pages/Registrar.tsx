@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import Apto from './Apto'
@@ -10,6 +10,7 @@ import { useToast } from '../lib/toast'
 export default function Registrar() {
   const { perfil } = useAuth()
   const nav = useNavigate()
+  const { state } = useLocation()
   const [foto, setFoto] = useState<Blob | null>(null)
   const [preview, setPreview] = useState<string>()
   const [cameraAberta, setCameraAberta] = useState(false)
@@ -44,7 +45,7 @@ export default function Registrar() {
       })
       if (error) throw error
       toast.ok(`Encomenda ${unidade} registrada para ${destinatario.trim()}`)
-      nav('/')
+      if (state?.desdeHome && history.state?.idx > 0) nav(-1); else nav('/', { replace: true })
     } catch (err) {
       toast.erro(`Não foi possível registrar: ${(err as Error).message}`)
       setEnviando(false)

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import { useAuth } from './lib/auth'
 import Login from './pages/Login'
@@ -13,7 +13,18 @@ import Perfil from './pages/Perfil'
 
 export default function App() {
   const { perfil, isAdmin, carregando, erro } = useAuth()
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
+  const nav = useNavigate()
+  // Abas se comportam como apps nativos: de Pendentes, a aba abre "por cima" (voltar volta a Pendentes);
+  // entre abas troca no lugar, sem empilhar; voltar em Pendentes sai do app.
+  const aba = (destino: string) => (e: React.MouseEvent) => {
+    e.preventDefault()
+    if (destino === pathname) return window.scrollTo({ top: 0, behavior: 'smooth' })
+    const idx = (history.state?.idx as number | undefined) ?? 0
+    if (destino === '/') return state?.desdeHome && idx > 0 ? nav(-1) : nav('/', { replace: true })
+    if (pathname === '/') return nav(destino, { state: { desdeHome: true } })
+    nav(destino, { replace: true, state })
+  }
   const [perfilAberto, setPerfilAberto] = useState(false)
   const [versaoFoto, setVersaoFoto] = useState(0)
   useEffect(() => { window.scrollTo(0, 0) }, [pathname]) // tela nova começa no topo, não onde a anterior parou
@@ -29,10 +40,10 @@ export default function App() {
       </header>
       {perfilAberto && <Perfil id={perfil.id} nome={perfil.nome} admin={isAdmin} versao={versaoFoto} onFoto={() => setVersaoFoto((v) => v + 1)} onFechar={() => setPerfilAberto(false)} onSair={() => { limparCache(); supabase.auth.signOut() }} />}
       <nav className="nav">
-        <NavLink to="/" end><Icon n="box" />Pendentes</NavLink>
-        <NavLink to="/nova"><Icon n="cam" />Registrar</NavLink>
-        <NavLink to="/historico"><Icon n="clock" />Histórico</NavLink>
-        {isAdmin && <NavLink to="/admin"><Icon n="grid" />Admin</NavLink>}
+        <NavLink to="/" end onClick={aba("/")}><Icon n="box" />Pendentes</NavLink>
+        <NavLink to="/nova" onClick={aba("/nova")}><Icon n="cam" />Registrar</NavLink>
+        <NavLink to="/historico" onClick={aba("/historico")}><Icon n="clock" />Histórico</NavLink>
+        {isAdmin && <NavLink to="/admin" onClick={aba("/admin")}><Icon n="grid" />Admin</NavLink>}
       </nav>
       <main key={pathname}>
         <Routes>
