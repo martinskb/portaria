@@ -14,7 +14,8 @@ document.addEventListener('input', (e) => (e.target as HTMLInputElement).setCust
 // Guarda o convite de instalação do Android/Chrome para usar num botão nosso.
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__instalar = e as never })
 // App instalado: trava em pé. No navegador comum o lock é recusado (ignorado).
-;(screen.orientation as { lock?: (o: string) => Promise<void> }).lock?.('portrait').catch(() => {})
+// Só celular (lado menor < 600px) é travado em pé; tablet gira livre.
+if (Math.min(screen.width, screen.height) < 600) (screen.orientation as { lock?: (o: string) => Promise<void> }).lock?.('portrait').catch(() => {})
 const root = createRoot(document.getElementById('root')!)
 
 // Sem as variáveis do Supabase no build, o app quebraria em branco; avisa em vez disso.
