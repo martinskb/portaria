@@ -46,6 +46,20 @@ export default function Admin() {
     carregarPessoas()
   }
 
+  async function editar(p: Pessoa, nome: string, senha: string): Promise<boolean> {
+    setOcupado(true)
+    const { error } = await supabase.functions.invoke('criar-usuario', { body: { acao: 'editar', id: p.id, nome, senha: senha || undefined } })
+    setOcupado(false)
+    if (error) {
+      const corpo = await (error as { context?: Response }).context?.json().catch(() => null)
+      toast.erro(corpo?.erro ?? error.message)
+      return false
+    }
+    toast.ok(senha ? `Dados de ${nome || p.nome} atualizados (senha trocada)` : `Dados de ${nome || p.nome} atualizados`)
+    setSel(null); carregarPessoas(); recarregar()
+    return true
+  }
+
   async function exportar() {
     setBaixando(true)
     // Tudo que está guardado: retiradas dos últimos 30 dias (o resto some sozinho) e as ainda pendentes.
@@ -116,7 +130,7 @@ export default function Admin() {
           )}
         </section>
       </div>
-      {sel && <Folha pessoa={sel} ocupado={ocupado} onFechar={() => { setSel(null); setPergunta(null) }} onAcao={(ac) => (ac === 'reativar' ? gerir(sel, ac) : setPergunta(ac))} />}
+      {sel && <Folha pessoa={sel} ocupado={ocupado} onEditar={(n, s) => editar(sel, n, s)} onFechar={() => { setSel(null); setPergunta(null) }} onAcao={(ac) => (ac === 'reativar' ? gerir(sel, ac) : setPergunta(ac))} />}
       {sel && pergunta && (
         <Confirma perigo texto={pergunta === 'apagar' ? `Apagar ${sel.nome} de vez? Não dá para desfazer. As encomendas dele continuam registradas.` : `Desativar ${sel.nome}? Ele não consegue mais entrar e será apagado em 30 dias, a menos que você reative.`}
           ok={pergunta === 'apagar' ? 'Apagar' : 'Desativar'} onSim={() => { const ac = pergunta; setPergunta(null); gerir(sel, ac) }} onNao={() => setPergunta(null)} />

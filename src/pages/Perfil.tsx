@@ -15,11 +15,15 @@ async function quadrado(file: File): Promise<Blob> {
   return jpeg(c, 256, 256, 256, 0.8)
 }
 
+const jaInstalado = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
+const ehIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+
 export default function Perfil({ id, nome, admin, versao, onFoto, onSair, onFechar }: { id: string; nome: string; admin: boolean; versao: number; onFoto: () => void; onSair: () => void; onFechar: () => void }) {
   const r = useRef<HTMLDialogElement>(null)
   const f = useRef<HTMLInputElement>(null)
   const toast = useToast()
   const [ocupado, setOcupado] = useState(false)
+  const [passos, setPassos] = useState(false)
   useEffect(() => { r.current?.showModal() }, [])
 
   async function enviar(file?: File) {
@@ -39,19 +43,47 @@ export default function Perfil({ id, nome, admin, versao, onFoto, onSair, onFech
     if (error) return toast.erro(error.message)
     limparAvatar(id); onFoto(); toast.ok('Foto removida')
   }
+  async function instalar() {
+    const e = window.__instalar
+    if (e) {
+      await e.prompt()
+      const { outcome } = await e.userChoice
+      window.__instalar = undefined
+      if (outcome === 'accepted') toast.ok('App instalado. Procure o ícone da Portaria na tela inicial.')
+    } else setPassos((v) => !v)
+  }
 
+  const instalavel = !jaInstalado()
   return (
     <dialog ref={r} className="folha" onCancel={onFechar} onClick={(e) => e.target === r.current && onFechar()}>
       <div className="corpo">
         <span className="alca" aria-hidden="true" />
-        <div className="cab perfil-cab">
-          <Avatar id={id} nome={nome} versao={versao} className="av grande-av" />
-          <div><b>{nome}</b><small>{admin ? 'Administrador' : 'Porteiro'}</small></div>
+        <div className="perfil-topo">
+          <button type="button" className="av-troca" disabled={ocupado} onClick={() => f.current?.click()} aria-label="Trocar foto de perfil">
+            <Avatar id={id} nome={nome} versao={versao} className="av enorme" />
+            <span className="cam"><Icon n="cam" /></span>
+          </button>
+          <b>{nome}</b>
+          <small>{admin ? 'Administrador' : 'Porteiro'}</small>
         </div>
         <input ref={f} type="file" accept="image/*" hidden onChange={(e) => { enviar(e.target.files?.[0]); e.target.value = '' }} />
-        <button type="button" disabled={ocupado} className="opcao" onClick={() => f.current?.click()}><Icon n="cam" /><span>{ocupado ? 'Enviando…' : 'Trocar foto de perfil'}<small>Escolha da galeria ou tire uma foto</small></span></button>
-        <button type="button" disabled={ocupado} className="opcao" onClick={remover}><Icon n="user" /><span>Remover foto<small>Volta a mostrar a inicial do nome</small></span></button>
-        <button type="button" className="opcao perigo" onClick={onSair}><Icon n="lock" /><span>Sair<small>Encerra a sessão neste aparelho</small></span></button>
+        <div className="grupo">
+          <button type="button" disabled={ocupado} className="linha" onClick={() => f.current?.click()}><Icon n="cam" /><span>{ocupado ? 'Enviando…' : 'Trocar foto'}</span><i aria-hidden="true">›</i></button>
+          <button type="button" disabled={ocupado} className="linha" onClick={remover}><Icon n="user" /><span>Remover foto</span><i aria-hidden="true">›</i></button>
+        </div>
+        {instalavel && (
+          <div className="grupo">
+            <button type="button" className="linha" onClick={instalar}><Icon n="grid" /><span>Instalar o app<small>Abre em tela cheia, com ícone na tela inicial</small></span><i aria-hidden="true">›</i></button>
+            {passos && (
+              <div className="passos">
+                {ehIOS()
+                  ? <ol><li>Toque em <b>Compartilhar</b> (o quadrado com a seta, na barra do Safari).</li><li>Role e toque em <b>Adicionar à Tela de Início</b>.</li><li>Confirme em <b>Adicionar</b>.</li></ol>
+                  : <ol><li>Toque nos <b>três pontinhos</b> do navegador.</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li></ol>}
+              </div>
+            )}
+          </div>
+        )}
+        <div className="grupo"><button type="button" className="linha perigo" onClick={onSair}><Icon n="lock" /><span>Sair da conta</span><i aria-hidden="true">›</i></button></div>
         <button type="button" className="cinza fechar" onClick={onFechar}>Fechar</button>
       </div>
     </dialog>

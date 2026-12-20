@@ -36,6 +36,18 @@ Deno.serve(async (req) => {
       const { error: e3 } = await admin.auth.admin.deleteUser(alvo.id)
       if (e3) return resp(400, { erro: e3.message })
       await admin.storage.from('avatares').remove([`${alvo.id}.jpg`]) // LGPD: some junto com a conta
+    } else if (acao === 'editar') {
+      const nomeNovo = (nome ?? '').trim()
+      if (nomeNovo && nomeNovo.length > 80) return resp(400, { erro: 'Nome muito longo (máximo 80)' })
+      if (senha && senha.length < 6) return resp(400, { erro: 'A senha precisa de 6+ caracteres' })
+      if (senha) {
+        const { error: e3 } = await admin.auth.admin.updateUserById(alvo.id, { password: senha })
+        if (e3) return resp(400, { erro: e3.message })
+      }
+      if (nomeNovo) {
+        const { error: e4 } = await admin.from('perfis').update({ nome: nomeNovo }).eq('id', alvo.id)
+        if (e4) return resp(400, { erro: e4.message })
+      }
     } else return resp(400, { erro: 'Ação inválida' })
     return resp(200, { ok: true })
   }

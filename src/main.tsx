@@ -11,6 +11,8 @@ document.addEventListener('invalid', (e) => {
   t.setCustomValidity(v.valueMissing ? 'Preencha este campo' : v.patternMismatch ? (t.title || 'Formato inválido') : v.tooShort ? `Use pelo menos ${t.minLength} caracteres` : '')
 }, true)
 document.addEventListener('input', (e) => (e.target as HTMLInputElement).setCustomValidity?.(''), true)
+// Guarda o convite de instalação do Android/Chrome para usar num botão nosso.
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__instalar = e as never })
 const root = createRoot(document.getElementById('root')!)
 
 // Sem as variáveis do Supabase no build, o app quebraria em branco; avisa em vez disso.
