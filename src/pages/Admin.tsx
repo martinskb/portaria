@@ -4,6 +4,8 @@ import { useAuth } from '../lib/auth'
 import { DOMINIO } from '../lib/config'
 import { useToast } from '../lib/toast'
 import Icon from './Icon'
+import Confirma from './Confirma'
+import Folha from './Folha'
 
 // Aspas CSV; texto começando com = + - @ ganha ' na frente para o Excel não executar como fórmula.
 const aspas = (v: string | null) => `"${(/^[=+\-@\t\r]/.test(v ?? '') ? "'" : '') + (v ?? '').replace(/"/g, '""')}"`
@@ -16,6 +18,9 @@ export default function Admin() {
   const [novo, setNovo] = useState({ usuario: '', nome: '', senha: '' })
   const [criando, setCriando] = useState(false)
   const [baixando, setBaixando] = useState(false)
+  const [ocupado, setOcupado] = useState(false)
+  const [pergunta, setPergunta] = useState<'desativar' | 'apagar' | null>(null)
+  const [sel, setSel] = useState<Pessoa | null>(null)
   const [pessoas, setPessoas] = useState<Pessoa[] | null>(null)
 
   async function carregarPessoas() {
@@ -28,13 +33,14 @@ export default function Admin() {
   useEffect(() => { carregarPessoas() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function gerir(p: Pessoa, acao: 'desativar' | 'reativar' | 'apagar') {
-    const aviso = { desativar: `Desativar ${p.nome}? Essa pessoa não conseguirá mais entrar (e será apagada em 30 dias).`, reativar: '', apagar: `Apagar ${p.nome} de vez? Não dá para desfazer. As encomendas dela continuam registradas.` }[acao]
-    if (aviso && !confirm(aviso)) return
+    setOcupado(true)
     const { error } = await supabase.functions.invoke('criar-usuario', { body: { acao, id: p.id } })
+    setOcupado(false)
     if (error) {
       const corpo = await (error as { context?: Response }).context?.json().catch(() => null)
       return toast.erro(corpo?.erro ?? error.message)
     }
+    setSel(null)
     toast.ok({ desativar: `${p.nome} foi desativado`, reativar: `${p.nome} foi reativado`, apagar: `${p.nome} foi apagado` }[acao])
     carregarPessoas()
   }
@@ -96,10 +102,12 @@ export default function Admin() {
           {pessoas && (
             <ul className="pessoas">
               {pessoas.map((p) => (
-                <li key={p.id}><span className="av">{p.nome.slice(0, 1).toUpperCase()}</span><span className="nm">{p.nome}</span><span className={`pill ${p.papel === 'admin' ? 'pend' : 'ok'}`}>{!p.ativo ? 'Desativado' : p.papel === 'admin' ? 'Admin' : 'Porteiro'}</span>
-                  {p.papel === 'porteiro' && (p.ativo
-                    ? <button type="button" className="claro mini-bt" onClick={() => gerir(p, 'desativar')}>Desativar</button>
-                    : <><button type="button" className="claro mini-bt" onClick={() => gerir(p, 'reativar')}>Reativar</button><button type="button" className="claro mini-bt perigo" onClick={() => gerir(p, 'apagar')}>Apagar</button></>)}
+                <li key={p.id}>
+                  <button type="button" className="pessoa" onClick={() => p.papel === 'porteiro' && setSel(p)} aria-haspopup="dialog" disabled={p.papel !== 'porteiro'}>
+                    <span className="av">{p.nome.slice(0, 1).toUpperCase()}</span><span className="nm">{p.nome}</span>
+                    <span className={`pill ${!p.ativo ? 'off' : p.papel === 'admin' ? 'pend' : 'ok'}`}>{!p.ativo ? 'Desativado' : p.papel === 'admin' ? 'Admin' : 'Porteiro'}</span>
+                    {p.papel === 'porteiro' && <span className="seta" aria-hidden="true">›</span>}
+                  </button>
                 </li>
               ))}
               {!pessoas.length && <li className="centro">Ninguém cadastrado</li>}
@@ -107,6 +115,11 @@ export default function Admin() {
           )}
         </section>
       </div>
+      {sel && <Folha pessoa={sel} ocupado={ocupado} onFechar={() => { setSel(null); setPergunta(null) }} onAcao={(ac) => (ac === 'reativar' ? gerir(sel, ac) : setPergunta(ac))} />}
+      {sel && pergunta && (
+        <Confirma perigo texto={pergunta === 'apagar' ? `Apagar ${sel.nome} de vez? Não dá para desfazer. As encomendas dele continuam registradas.` : `Desativar ${sel.nome}? Ele não consegue mais entrar e será apagado em 30 dias, a menos que você reative.`}
+          ok={pergunta === 'apagar' ? 'Apagar' : 'Desativar'} onSim={() => { const ac = pergunta; setPergunta(null); gerir(sel, ac) }} onNao={() => setPergunta(null)} />
+      )}
     </div>
   )
 }
