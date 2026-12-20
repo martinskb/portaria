@@ -17,14 +17,25 @@ Deno.serve(async (req) => {
   const { data: eu } = await admin.from('perfis').select('condominio_id, papel').eq('id', user.id).maybeSingle()
   if (eu?.papel !== 'admin') return resp(403, { erro: 'Só o admin pode criar usuários' })
 
-  const { email, nome, senha, desativar } = await req.json().catch(() => ({}))
-  if (desativar) {
-    // Só porteiros do mesmo condomínio; nunca a si mesmo nem outro admin. Banir impede novo login e renovação de sessão.
-    const { data: alvo } = await admin.from('perfis').select('id, papel').eq('id', desativar).eq('condominio_id', eu.condominio_id).maybeSingle()
-    if (!alvo || alvo.papel !== 'porteiro') return resp(400, { erro: 'Só dá para desativar porteiros' })
-    const { error: e3 } = await admin.auth.admin.updateUserById(alvo.id, { ban_duration: '876000h' })
-    if (e3) return resp(400, { erro: e3.message })
-    await admin.from('perfis').update({ ativo: false }).eq('id', alvo.id)
+  const { email, nome, senha, acao, id } = await req.json().catch(() => ({}))
+  if (acao) {
+    // Só porteiros do mesmo condomínio; nunca a si mesmo nem outro admin.
+    const { data: alvo } = await admin.from('perfis').select('id, papel, ativo').eq('id', id ?? '').eq('condominio_id', eu.condominio_id).maybeSingle()
+    if (!alvo || alvo.papel !== 'porteiro') return resp(400, { erro: 'Só dá para gerenciar porteiros' })
+    if (acao === 'desativar') {
+      // Banir impede novo login e renovação de sessão.
+      const { error: e3 } = await admin.auth.admin.updateUserById(alvo.id, { ban_duration: '876000h' })
+      if (e3) return resp(400, { erro: e3.message })
+      await admin.from('perfis').update({ ativo: false, desativado_em: new Date().toISOString() }).eq('id', alvo.id)
+    } else if (acao === 'reativar') {
+      const { error: e3 } = await admin.auth.admin.updateUserById(alvo.id, { ban_duration: 'none' })
+      if (e3) return resp(400, { erro: e3.message })
+      await admin.from('perfis').update({ ativo: true, desativado_em: null }).eq('id', alvo.id)
+    } else if (acao === 'apagar') {
+      if (alvo.ativo) return resp(400, { erro: 'Desative antes de apagar' })
+      const { error: e3 } = await admin.auth.admin.deleteUser(alvo.id)
+      if (e3) return resp(400, { erro: e3.message })
+    } else return resp(400, { erro: 'Ação inválida' })
     return resp(200, { ok: true })
   }
   if (!/^[a-z0-9._-]{2,30}@[a-z0-9.-]+$/.test(email ?? '') || !nome?.trim() || (senha ?? '').length < 6)

@@ -9,7 +9,8 @@ create table perfis (
   condominio_id uuid not null references condominios(id),
   nome text not null,
   papel text not null default 'porteiro' check (papel in ('admin','porteiro')),
-  ativo boolean not null default true
+  ativo boolean not null default true,
+  desativado_em timestamptz
 );
 
 create table encomendas (
@@ -42,7 +43,7 @@ grant select on condominios, perfis to authenticated;
 grant select, update, delete on encomendas to authenticated;
 grant insert (id, condominio_id, apartamento, destinatario, transportadora, observacao, foto_path) on encomendas to authenticated; -- datas e quem recebeu são automáticos
 grant select, insert on perfis to service_role;
-grant update (ativo) on perfis to service_role; -- a função criar-usuario grava o perfil do porteiro
+grant update (ativo, desativado_em) on perfis to service_role; -- a função criar-usuario grava o perfil do porteiro
 
 alter table condominios enable row level security;
 alter table perfis      enable row level security;

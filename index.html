@@ -3,13 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#e6eff2" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b1418" media="(prefers-color-scheme: dark)" />
     <title>Portaria</title>
+    <style>
+      html { background: #e6eff2; } @media (prefers-color-scheme: dark) { html { background: #0b1418; } }
+      .splash { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 14px; font: 600 1.2rem system-ui, sans-serif; color: #17606f; }
+      @media (prefers-color-scheme: dark) { .splash { color: #5cc4d0; } }
+      .splash i { width: 72px; height: 72px; border-radius: 24px; background: #17606f; display: grid; place-items: center; font-size: 2.2rem; animation: sp 1.2s ease-in-out infinite; }
+      @keyframes sp { 50% { transform: scale(1.1); } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="splash"><i>📦</i>Portaria</div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -36,7 +36,7 @@ export default function Login({ erro: erroPerfil }: { erro: string | null }) {
         <h2>Entrar</h2>
         <p className="mut">Use o seu usuário e a sua senha.</p>
         <label className="in"><span>Usuário</span>
-          <div className="campo"><Icon n="user" /><input required autoComplete="username" autoCapitalize="none" value={usuario} onChange={(e) => setUsuario(e.target.value)} /></div>
+          <div className="campo"><Icon n="user" /><input required autoComplete="username" autoCapitalize="none" value={usuario} onChange={(e) => setUsuario(e.target.value.toLowerCase().replace(/\s/g, ''))} /></div>
         </label>
         <label className="in"><span>Senha</span>
           <div className="campo"><Icon n="lock" /><input required type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} /></div>

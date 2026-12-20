@@ -27,14 +27,15 @@ export default function Admin() {
   }
   useEffect(() => { carregarPessoas() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function desativar(p: Pessoa) {
-    if (!confirm(`Desativar ${p.nome}? Essa pessoa não conseguirá mais entrar.`)) return
-    const { error } = await supabase.functions.invoke('criar-usuario', { body: { desativar: p.id } })
+  async function gerir(p: Pessoa, acao: 'desativar' | 'reativar' | 'apagar') {
+    const aviso = { desativar: `Desativar ${p.nome}? Essa pessoa não conseguirá mais entrar (e será apagada em 30 dias).`, reativar: '', apagar: `Apagar ${p.nome} de vez? Não dá para desfazer. As encomendas dela continuam registradas.` }[acao]
+    if (aviso && !confirm(aviso)) return
+    const { error } = await supabase.functions.invoke('criar-usuario', { body: { acao, id: p.id } })
     if (error) {
       const corpo = await (error as { context?: Response }).context?.json().catch(() => null)
       return toast.erro(corpo?.erro ?? error.message)
     }
-    toast.ok(`${p.nome} foi desativado`)
+    toast.ok({ desativar: `${p.nome} foi desativado`, reativar: `${p.nome} foi reativado`, apagar: `${p.nome} foi apagado` }[acao])
     carregarPessoas()
   }
 
@@ -86,7 +87,7 @@ export default function Admin() {
         <section className="cartao form">
           <h2>Porteiros</h2>
           <form className="form" onSubmit={criarPorteiro}>
-            <label className="in"><span>Usuário</span><input required placeholder="joao" pattern="[a-z0-9._\-]{2,30}" title="Letras minúsculas e números, sem espaço" autoCapitalize="none" value={novo.usuario} onChange={(e) => setNovo({ ...novo, usuario: e.target.value })} /></label>
+            <label className="in"><span>Usuário</span><input required placeholder="joao" pattern="[a-z0-9._\-]{2,30}" title="Use só letras minúsculas, números, ponto, hífen ou _ (de 2 a 30 caracteres), sem espaço" autoCapitalize="none" autoCorrect="off" value={novo.usuario} onChange={(e) => setNovo({ ...novo, usuario: e.target.value.toLowerCase().replace(/\s/g, '') })} /></label>
             <label className="in"><span>Nome (aparece nas encomendas)</span><input required value={novo.nome} onChange={(e) => setNovo({ ...novo, nome: e.target.value })} /></label>
             <label className="in"><span>Senha (mínimo 6 caracteres)</span><input required minLength={6} value={novo.senha} onChange={(e) => setNovo({ ...novo, senha: e.target.value })} /></label>
             <button disabled={criando}><Icon n="check" />{criando ? 'Criando…' : 'Criar porteiro'}</button>
@@ -96,7 +97,10 @@ export default function Admin() {
             <ul className="pessoas">
               {pessoas.map((p) => (
                 <li key={p.id}><span className="av">{p.nome.slice(0, 1).toUpperCase()}</span><span className="nm">{p.nome}</span><span className={`pill ${p.papel === 'admin' ? 'pend' : 'ok'}`}>{!p.ativo ? 'Desativado' : p.papel === 'admin' ? 'Admin' : 'Porteiro'}</span>
-                  {p.papel === 'porteiro' && p.ativo && <button type="button" className="claro mini-bt" onClick={() => desativar(p)}>Desativar</button>}</li>
+                  {p.papel === 'porteiro' && (p.ativo
+                    ? <button type="button" className="claro mini-bt" onClick={() => gerir(p, 'desativar')}>Desativar</button>
+                    : <><button type="button" className="claro mini-bt" onClick={() => gerir(p, 'reativar')}>Reativar</button><button type="button" className="claro mini-bt perigo" onClick={() => gerir(p, 'apagar')}>Apagar</button></>)}
+                </li>
               ))}
               {!pessoas.length && <li className="centro">Ninguém cadastrado</li>}
             </ul>

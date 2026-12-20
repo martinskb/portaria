@@ -4,6 +4,13 @@ import { BrowserRouter } from 'react-router-dom'
 import { ToastProvider } from './lib/toast'
 import './index.css'
 
+// Mensagens de validação do navegador saem em inglês/genéricas: troca por avisos claros em português.
+document.addEventListener('invalid', (e) => {
+  const t = e.target as HTMLInputElement
+  const v = t.validity
+  t.setCustomValidity(v.valueMissing ? 'Preencha este campo' : v.patternMismatch ? (t.title || 'Formato inválido') : v.tooShort ? `Use pelo menos ${t.minLength} caracteres` : '')
+}, true)
+document.addEventListener('input', (e) => (e.target as HTMLInputElement).setCustomValidity?.(''), true)
 const root = createRoot(document.getElementById('root')!)
 
 // Sem as variáveis do Supabase no build, o app quebraria em branco; avisa em vez disso.
