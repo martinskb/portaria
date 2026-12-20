@@ -16,6 +16,9 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); wind
 // App instalado: trava em pé. No navegador comum o lock é recusado (ignorado).
 // Só celular (lado menor < 600px) é travado em pé; tablet gira livre.
 if (Math.min(screen.width, screen.height) < 600) (screen.orientation as { lock?: (o: string) => Promise<void> }).lock?.('portrait').catch(() => {})
+// Rotação real do aparelho (a janela encolhe com o teclado e não serve para isso).
+const girou = () => document.documentElement.toggleAttribute('data-deitado', Math.min(screen.width, screen.height) < 600 && screen.orientation.type.startsWith('landscape'))
+screen.orientation.addEventListener('change', girou); girou()
 const root = createRoot(document.getElementById('root')!)
 
 // Sem as variáveis do Supabase no build, o app quebraria em branco; avisa em vez disso.

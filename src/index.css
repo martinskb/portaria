@@ -379,6 +379,6 @@ main { animation: aparecer .18s var(--ease) backwards; }
 .folha .cab { padding-bottom: 4px; }
 
 /* Celular deitado: o app é feito para ficar em pé. Se o sistema deixar girar, pede para voltar. */
-@media (display-mode: standalone) and (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
-  body::after { content: 'Vire o celular para ficar em pé'; position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; text-align: center; padding: 24px; font-size: 1.2rem; font-weight: 600; background: var(--bg); color: var(--texto); }
+@media (display-mode: standalone) {
+  html[data-deitado] body::after { content: 'Vire o celular para ficar em pé'; position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; text-align: center; padding: 24px; font-size: 1.2rem; font-weight: 600; background: var(--bg); color: var(--texto); }
 }
