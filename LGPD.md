@@ -1,27 +1,30 @@
-# Regras de proteção de dados (LGPD)
+**English** | [Português](LGPD.pt-BR.md)
 
-Estas regras valem para o app de encomendas da portaria. Não são parecer jurídico: o condomínio (controlador dos dados) deve validá-las com quem cuida da LGPD dele.
+# Data protection rules (LGPD)
 
-## Que dados o app guarda
-- Nome do morador destinatário e apartamento.
-- Foto da encomenda (a etiqueta pode mostrar nome, endereço, telefone ou CPF).
-- Nome de quem retirou e o apartamento dele.
-- Nome e usuário dos porteiros e do admin, com data e hora de cada registro e baixa.
+These rules apply to the front-desk package app. LGPD is Brazil's General Data Protection Law. This is not legal advice: the condominium (data controller) must validate them with whoever handles its LGPD compliance.
 
-## Regras
-1. **Só o necessário.** Não pedir CPF, telefone, e-mail nem documento de ninguém. Se precisar de mais algum dado, a regra é revista antes.
-2. **Finalidade única.** Os dados servem só para controlar a entrega de encomendas. Não usar para marketing, vigilância de rotina nem repasse a terceiros.
-3. **Prazo de guarda.** Encomendas retiradas são apagadas, com a foto, 30 dias depois da retirada (automático). Encomendas pendentes ficam até alguém retirar; o admin deve apagar as que forem recusadas ou abandonadas (decisão do condomínio: definir prazo máximo, sugestão 90 dias).
-4. **Acesso mínimo.** Cada pessoa tem conta própria, sem conta compartilhada. Porteiros só registram e dão baixa. Só o admin apaga, exporta planilha e cria contas. Ao sair um porteiro, o admin troca ou remove a conta no mesmo dia.
-5. **Fotos privadas.** O bucket não é público; a foto só abre com link assinado que expira em 1 hora. Nunca colar link de foto em grupo de mensagem.
-6. **Planilha é dado pessoal.** O arquivo baixado pelo admin guarda nomes e apartamentos. Guardar em local protegido, não enviar por mensagem comum e apagar quando não for mais necessário.
-7. **Direitos do titular.** O morador pode pedir confirmação, cópia, correção ou exclusão dos seus dados. O admin atende apagando a encomenda no app e, se houver planilha, apagando a linha dela. Responder em até 15 dias.
-8. **Incidente.** Se uma chave vazar ou alguém não autorizado acessar dados: trocar a senha do banco e as chaves no Supabase, registrar o que houve, e o condomínio avalia o aviso à ANPD e aos moradores.
-9. **Transparência.** Deixar um aviso na portaria dizendo que as encomendas são registradas com foto, para que serve e por quanto tempo se guarda.
-10. **Nada de dados reais no repositório.** O repositório é público. Nunca versionar `.env*`, senhas, chaves, planilhas exportadas, fotos nem dados de moradores. Dados de teste são sempre inventados.
+## Data the app stores
+- Name and apartment of the recipient resident.
+- Photo of the package (the label may show name, address, phone or CPF, the Brazilian taxpayer ID).
+- Name and apartment of whoever picked it up.
+- Name and username of doormen and admin, with date and time of each record and pickup.
+- Profile photo of doormen and admin, if uploaded (private `avatares` bucket).
 
-## Onde isso aparece no código
-- Limpeza dos 30 dias: `supabase/limpeza.sql`.
-- Acesso por papel e por condomínio: `supabase/schema.sql` (RLS).
-- Fotos privadas, só JPEG até 3 MB: `supabase/schema.sql` e `supabase/seguranca.sql`.
-- Cabeçalhos de segurança: `public/_headers`.
+## Rules
+1. **Only what is necessary.** Do not ask anyone for CPF, phone, email or ID documents. If another piece of data is needed, this rule is reviewed first.
+2. **Single purpose.** The data serves only to control package delivery. No marketing, routine surveillance or sharing with third parties.
+3. **Retention.** Picked-up packages are deleted, with the photo, 30 days after pickup (automatic). Pending packages stay until someone picks them up; the admin should delete refused or abandoned ones (the condominium decides the maximum period, suggested 90 days).
+4. **Least access.** Each person has their own account, no shared accounts. Doormen only record and mark pickup. Only the admin deletes, exports the spreadsheet and creates accounts. When a doorman leaves, the admin changes or removes the account the same day.
+5. **Private photos.** The bucket is not public; a photo only opens with a signed link that expires in 1 hour. Never paste a photo link into a group chat.
+6. **The spreadsheet is personal data.** The file the admin downloads holds names and apartments. Keep it in a protected place, do not send it by ordinary message and delete it when no longer needed.
+7. **Data subject rights.** A resident may ask for confirmation, a copy, correction or deletion of their data. The admin handles it by deleting the package in the app and, if there is a spreadsheet, deleting its row. Answer within 15 days.
+8. **Incidents.** If a key leaks or someone unauthorized accesses data: change the database password and the keys in Supabase, record what happened, and the condominium decides about notifying the ANPD (the data protection authority) and residents.
+9. **Transparency.** Put a notice at the front desk saying packages are recorded with a photo, what for and for how long it is kept.
+10. **No real data in the repository.** The repository is public. Never commit `.env*`, passwords, keys, exported spreadsheets, photos or resident data. Test data is always made up.
+
+## Where this shows up in the code
+- 30-day cleanup: `supabase/limpeza.sql`.
+- Access by role and by condominium: `supabase/schema.sql` (RLS).
+- Private photos, JPEG only up to 3 MB: `supabase/schema.sql`.
+- Security headers: `public/_headers`.

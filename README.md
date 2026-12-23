@@ -1,58 +1,60 @@
-# Portaria: controle de encomendas
+**English** | [Português](README.pt-BR.md)
 
-PWA para a portaria de um condomínio: o porteiro registra a chegada de uma encomenda com foto e dá baixa na retirada. Funciona no celular e no PC. Vite + React + TypeScript + Supabase, com deploy na Cloudflare Pages.
+# Portaria: package tracking for a condominium front desk
 
-> Projeto de demonstração. Regras de proteção de dados em [LGPD.md](LGPD.md).
+A PWA for a condominium's front desk: the doorman records an arriving package with a photo and marks it as picked up. Works on phone and PC. Vite + React + TypeScript + Supabase, deployed on Cloudflare Pages. The interface is in Portuguese.
 
-## Como funciona
-- **Porteiro:** registra encomenda (foto, apartamento, nome, transportadora, observação) e dá baixa. Não edita nem apaga nada.
-- **Admin:** vê tudo, apaga, cria contas de porteiro e baixa a planilha dos últimos 30 dias.
-- Retiradas são apagadas sozinhas (foto e registro) 30 dias depois da retirada; pendentes ficam até serem retiradas.
-- Login por usuário e senha (o app completa o e-mail com o domínio definido em `src/lib/config.ts`).
+> Demo project. Data protection rules in [LGPD.md](LGPD.md) (LGPD is Brazil's data protection law).
 
-## Montar do zero
-1. Crie um projeto no [Supabase](https://supabase.com).
-2. No **SQL Editor**, rode `supabase/schema.sql`. Ele cria tabelas, permissões (RLS), a função `dar_baixa` e o bucket privado de fotos.
-3. Em **Authentication → Users**, crie a conta do admin (`usuario@dominio`, com o mesmo domínio de `src/lib/config.ts`), marcando *Auto Confirm*.
-4. Rode `supabase/seed.sql` para criar o condomínio e o perfil de admin e de porteiro de teste. Ajuste os e-mails dentro dele para os usuários que você criou.
-5. **Criar porteiros pelo app:** publique a função `supabase/functions/criar-usuario/index.ts` em *Edge Functions* com **Verify JWT desligado** (ela confere sozinha quem chamou e se é admin).
-6. **Limpeza automática (opcional, mas recomendada):** guarde `project_url` e `service_key` no Vault e rode `supabase/limpeza.sql` (instruções no topo do arquivo).
-7. Copie `.env.example` para `.env.local` e preencha:
+## How it works
+- **Doorman:** records a package (photo, apartment, name, carrier, note) and marks pickup. Cannot edit or delete anything.
+- **Admin:** sees everything, deletes, creates doorman accounts and downloads a spreadsheet of the last 30 days.
+- Picked-up packages are deleted automatically (photo and record) 30 days after pickup; pending ones stay until picked up.
+- Sign-in with username and password (the app completes the email with the domain set in `src/lib/config.ts`).
+
+## Set up from scratch
+1. Create a project on [Supabase](https://supabase.com).
+2. In the **SQL Editor**, run `supabase/schema.sql`. It creates the tables, permissions (RLS), the `dar_baixa` (mark pickup) function and the private photo bucket.
+3. In **Authentication → Users**, create the admin account (`user@domain`, with the same domain as `src/lib/config.ts`), checking *Auto Confirm*.
+4. Run `supabase/seed.sql` to create the condominium and the test admin and doorman profiles. Adjust the emails inside it to the users you created.
+5. **Creating doormen from the app:** deploy `supabase/functions/criar-usuario/index.ts` under *Edge Functions* with **Verify JWT off** (it checks by itself who is calling and whether they are an admin).
+6. **Automatic cleanup (optional, but recommended):** store `project_url` and `service_key` in the Vault and run `supabase/limpeza.sql` (instructions at the top of the file).
+7. Copy `.env.example` to `.env.local` and fill in:
    ```
-   VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co
-   VITE_SUPABASE_ANON_KEY=chave anon/publishable
+   VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+   VITE_SUPABASE_ANON_KEY=anon/publishable key
    ```
-   Use só a chave **anon/publishable**. Nunca coloque a `service_role` aqui.
+   Use only the **anon/publishable** key. Never put the `service_role` key here.
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm run build    # gera dist/
+npm run build    # outputs dist/
 ```
 
-## Checklist de segurança ao montar (faça antes de dar acesso a alguém)
-- [ ] **Authentication → Policies:** senha mínima de 8+ caracteres e proteção contra senha vazada ligada. Contas de teste com senha forte e apagadas depois.
-- [ ] **Chaves:** no app só a chave anon/publishable. A `service_role`/secret fica apenas no Vault do banco (limpeza) e nas Edge Functions. Nada disso em arquivo versionado: `.env*` já está no `.gitignore`.
-- [ ] **Senha do banco** nunca escrita em arquivo do projeto. Se vazar, redefina em *Project Settings → Database*.
-- [ ] **Fotos:** o `schema.sql` já cria o bucket privado, só JPEG até 3 MB.
-- [ ] **Limpeza automática** de 30 dias ligada (`limpeza.sql`) e conferida no dia seguinte.
-- [ ] **Cabeçalhos/CSP** (`public/_headers`) sem bloqueios no console após o deploy.
-- [ ] **Dependências:** `npm audit` limpo antes de cada deploy (o `package.json` fixa `glob` e `minimatch` em versões corrigidas via `overrides`).
-- [ ] **LGPD:** aviso na portaria, prazo máximo para encomendas pendentes e rotina de atendimento ao morador, conforme [LGPD.md](LGPD.md).
+## Security checklist (do this before giving anyone access)
+- [ ] **Authentication → Policies:** minimum password length of 8+ and leaked-password protection on. Test accounts with strong passwords, deleted afterwards.
+- [ ] **Keys:** only the anon/publishable key in the app. `service_role`/secret stays only in the database Vault (cleanup) and in Edge Functions. None of it in a versioned file: `.env*` is already in `.gitignore`.
+- [ ] **Database password** never written in a project file. If it leaks, reset it under *Project Settings → Database*.
+- [ ] **Photos:** `schema.sql` already creates the private bucket, JPEG only, up to 3 MB.
+- [ ] **30-day automatic cleanup** on (`limpeza.sql`) and checked the next day.
+- [ ] **Headers/CSP** (`public/_headers`) with no blocks in the console after deploy.
+- [ ] **Dependencies:** clean `npm audit` before each deploy (`package.json` pins `glob` and `minimatch` to fixed versions via `overrides`).
+- [ ] **LGPD:** notice at the front desk, maximum period for pending packages and a routine for resident requests, as in [LGPD.md](LGPD.md).
 
-## Deploy na Cloudflare Pages
-*Workers & Pages → Create → Pages → Connect to Git*, escolha este repositório:
+## Deploy to Cloudflare Pages
+*Workers & Pages → Create → Pages → Connect to Git*, choose this repository:
 - Build command: `npm run build`
 - Output directory: `dist`
-- Variáveis de **build** (não só de execução): `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. Sem elas o app mostra "Configuração ausente".
-- Se o projeto for um Worker (workers.dev), o `wrangler.jsonc` já aponta `dist` e faz o fallback de rotas do app (SPA). O endereço `nome.conta.workers.dev` usa o subdomínio da conta; para um endereço próprio, use um domínio personalizado.
+- **Build** variables (not only runtime): `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Without them the app shows "Configuração ausente" (missing configuration).
+- If the project is a Worker (workers.dev), `wrangler.jsonc` already points to `dist` and handles the app's route fallback (SPA). The `name.account.workers.dev` address uses the account's subdomain; for your own address, use a custom domain.
 
-Os cabeçalhos de segurança estão em `public/_headers`. Depois do primeiro deploy, abra o app e confira o console do navegador por bloqueios de CSP. A câmera exige HTTPS (a Cloudflare já fornece).
+Security headers are in `public/_headers`. After the first deploy, open the app and check the browser console for CSP blocks. The camera requires HTTPS (Cloudflare provides it).
 
-## Migrar para outro banco/condomínio
-Crie um novo projeto Supabase e repita os passos acima. Os arquivos em `supabase/migracoes/` são só para bancos criados com versões antigas do schema.
+## Moving to another database/condominium
+Create a new Supabase project and repeat the steps above. The files in `supabase/migracoes/` are only for databases created with older versions of the schema.
 
-## Estrutura
-- `src/`: app React (`pages/`, `lib/`).
+## Structure
+- `src/`: React app (`pages/`, `lib/`).
 - `supabase/`: `schema.sql`, `seed.sql`, `limpeza.sql`, `functions/criar-usuario`, `migracoes/`.
-- `public/`: ícones do PWA e `_headers`.
+- `public/`: PWA icons and `_headers`.
