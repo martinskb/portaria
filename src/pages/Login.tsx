@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { DOMINIO } from '../lib/config'
+import { explica } from '../lib/erro'
 import Icon from './Icon'
 
 export default function Login({ erro: erroPerfil }: { erro: string | null }) {
   const [usuario, setUsuario] = useState('')
+  const [ver, setVer] = useState(false)
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
@@ -14,7 +16,7 @@ export default function Login({ erro: erroPerfil }: { erro: string | null }) {
     e.preventDefault()
     setEnviando(true)
     const { error } = await supabase.auth.signInWithPassword({ email: usuario.trim().toLowerCase().split('@')[0] + DOMINIO, password: senha })
-    setErro(!error ? null : error.code === 'invalid_credentials' ? 'Usuário ou senha incorretos' : `Erro: ${error.message}`)
+    setErro(!error ? null : error.code === 'invalid_credentials' ? 'Usuário ou senha incorretos' : explica(error.message))
     if (error) setTremer((n) => n + 1)
     setEnviando(false)
   }
@@ -28,8 +30,8 @@ export default function Login({ erro: erroPerfil }: { erro: string | null }) {
         <p>Controle de encomendas do condomínio, simples e sem papel.</p>
         <ul className="pontos">
           <li><Icon n="cam" />Foto de cada encomenda</li>
-          <li><Icon n="check" />Baixa na hora da retirada</li>
-          <li><Icon n="clock" />Histórico sempre à mão</li>
+          <li><Icon n="check" />Entrega confirmada em dois toques</li>
+          <li><Icon n="clock" />Saiba quem levou e quando</li>
         </ul>
       </aside>
       <form key={tremer} className={`cartao-login${tremer ? ' tremer' : ''}`} onSubmit={entrar}>
@@ -39,9 +41,10 @@ export default function Login({ erro: erroPerfil }: { erro: string | null }) {
           <div className="campo"><Icon n="user" /><input required autoComplete="username" autoCapitalize="none" value={usuario} onChange={(e) => setUsuario(e.target.value.toLowerCase().replace(/\s/g, ''))} /></div>
         </label>
         <label className="in"><span>Senha</span>
-          <div className="campo"><Icon n="lock" /><input required type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} /></div>
+          <div className="campo"><Icon n="lock" /><input required type={ver ? 'text' : 'password'} autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} /></div>
         </label>
-        <button disabled={enviando}>{enviando ? 'Entrando…' : 'Entrar'}</button>
+        <button type="button" className="texto" aria-pressed={ver} onClick={() => setVer(!ver)}>{ver ? 'Esconder a senha' : 'Mostrar a senha'}</button>
+        <button className="gigante" disabled={enviando}>{enviando ? 'Entrando…' : 'Entrar'}</button>
         {msg && <p className="erro" role="alert">{msg}</p>}
       </form>
     </div>

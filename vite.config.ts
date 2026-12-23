@@ -13,15 +13,15 @@ export default defineConfig({
         lang: 'pt-BR',
         start_url: '/',
         display: 'standalone',
-        background_color: '#0b1418',
-        theme_color: '#0b1418',
+        background_color: '#1849a9',
+        theme_color: '#1849a9',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ],
       },
       // Só o app shell é cacheado; chamadas ao Supabase sempre vão à rede.
-      workbox: { navigateFallback: '/index.html' },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png}', 'assets/*latin-{wght,700}-normal*.woff2'], navigateFallback: '/index.html' },
     }),
   ],
 })

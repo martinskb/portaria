@@ -2,7 +2,12 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { ToastProvider } from './lib/toast'
+import { letraAtual, usarLetra } from './lib/letra'
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css'
+import '@fontsource/zilla-slab/latin-700.css'
 import './index.css'
+
+usarLetra(letraAtual())
 
 // Mensagens de validação do navegador saem em inglês/genéricas: troca por avisos claros em português.
 document.addEventListener('invalid', (e) => {

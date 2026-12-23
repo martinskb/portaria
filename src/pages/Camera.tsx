@@ -34,11 +34,11 @@ export default function Camera({ onFoto, onFechar }: { onFoto: (b: Blob) => void
       <div className="camera-botoes">
         {erro ? (
           <label className="botao">
-            📷 Tirar/escolher foto
+            Escolher foto
             <input type="file" accept="image/*" capture="environment" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) onFoto(await comprimir(f)) }} />
           </label>
-        ) : <button type="button" onClick={tirar}>📸 Tirar foto</button>}
-        <button type="button" className="cinza" onClick={onFechar}>Cancelar</button>
+        ) : <button type="button" className="disparo" onClick={tirar}><i aria-hidden="true" />Tirar foto</button>}
+        <button type="button" className="cinza" onClick={onFechar}>Voltar</button>
       </div>
     </div>,
     document.body,

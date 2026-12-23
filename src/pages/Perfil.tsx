@@ -4,6 +4,7 @@ import { jpeg } from '../lib/image'
 import { useToast } from '../lib/toast'
 import Avatar, { limparAvatar } from './Avatar'
 import Icon from './Icon'
+import Letra from './Letra'
 
 // Recorta o centro em quadrado 256x256.
 async function quadrado(file: File): Promise<Blob> {
@@ -66,6 +67,7 @@ export default function Perfil({ id, nome, admin, versao, onFoto, onSair, onFech
           <b>{nome}</b>
           <small>{admin ? 'Administrador' : 'Porteiro'}</small>
         </div>
+        <div><small>Tamanho da letra</small><Letra /></div>
         <input ref={f} type="file" accept="image/*" hidden onChange={(e) => { enviar(e.target.files?.[0]); e.target.value = '' }} />
         <div className="grupo">
           <button type="button" disabled={ocupado} className="linha" onClick={() => f.current?.click()}><Icon n="cam" /><span>{ocupado ? 'Enviando…' : 'Trocar foto'}</span><i aria-hidden="true">›</i></button>

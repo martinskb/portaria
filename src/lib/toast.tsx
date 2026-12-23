@@ -14,8 +14,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const mostrar = useCallback((tipo: Aviso['tipo'], texto: string) => {
     const id = ++seq.current
     setAvisos((a) => [...a.slice(-2), { id, tipo, texto }])
-    setTimeout(() => setAvisos((a) => a.map((x) => (x.id === id ? { ...x, saindo: true } : x))), tipo === 'erro' ? 6000 : 3500)
-    setTimeout(() => setAvisos((a) => a.filter((x) => x.id !== id)), tipo === 'erro' ? 6250 : 3750)
+    setTimeout(() => setAvisos((a) => a.map((x) => (x.id === id ? { ...x, saindo: true } : x))), tipo === 'erro' ? 9000 : 6000)
+    setTimeout(() => setAvisos((a) => a.filter((x) => x.id !== id)), tipo === 'erro' ? 9250 : 6250)
   }, [])
   const valor = useRef<Ctx>({ ok: (t) => mostrar('ok', t), erro: (t) => mostrar('erro', t) })
 
