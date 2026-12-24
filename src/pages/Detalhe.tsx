@@ -50,28 +50,29 @@ export default function Detalhe() {
   if (e === undefined) return <div aria-busy="true"><div className="grande sk" /><div className="sk sk-linha" /><div className="sk sk-linha" /></div>
   if (falha) return <p className="centro erro" role="alert">Não foi possível carregar: {falha}</p>
   if (e === null) return <p className="centro">Encomenda não encontrada</p>
+  const digita = outra || !e.destinatario // sem nome guardado não há botão para tocar: pergunta direto
   if (pronto) return <Pronto titulo="Entregue!" botoes={<button className="gigante" onClick={voltar}>Voltar ao início</button>}><Placa grande apto={e.apartamento} /><span>Levou: {nome.trim()}</span></Pronto>
   return (
     <div className="detalhe estreita">
       <div className="titulo"><button className="voltar-bt" onClick={voltar}><Icon n="back" />Voltar</button></div>
       <Foto path={e.foto_path} className="grande" />
       <div className="info">
-        <h1 className="dono"><Placa grande apto={e.apartamento} />{e.destinatario}</h1>
+        <h1 className="dono"><Placa grande apto={e.apartamento} />{e.destinatario || 'Sem nome'}</h1>
         {(e.transportadora || e.observacao) && <p className="mut">{[e.transportadora, e.observacao].filter(Boolean).join(' · ')}</p>}
-        {!e.retirado_em && !outra && (
+        {!e.retirado_em && !digita && (
           <div className="pilha">
             <h2>Quem veio buscar?</h2>
             <button className="gigante" disabled={enviando} onClick={() => { setNome(e.destinatario); setUnidade(e.apartamento); setPergunta('baixa') }}><Icon n="user" />{e.destinatario}</button>
             <button className="gigante claro" disabled={enviando} onClick={() => { setNome(''); setOutra(true) }}><Icon n="users" />Outra pessoa</button>
           </div>
         )}
-        {!e.retirado_em && outra && (
+        {!e.retirado_em && digita && (
           <form className="form passo" onSubmit={(ev: FormEvent) => { ev.preventDefault(); setPergunta('baixa') }}>
             <h2>Quem está levando?</h2>
-            <label className="in"><span>Nome da pessoa</span><input required autoFocus maxLength={120} pattern=".*\S.*" title="Escreva o nome de quem está levando" autoCapitalize="words" autoComplete="off" value={nome} onChange={(x) => setNome(x.target.value)} /></label>
-            <label className="in"><span>Apartamento dela</span><Apto value={unidade} onChange={setUnidade} placeholder="A-101" /></label>
+            <label className="in"><span>Nome da pessoa</span><input required autoFocus={outra} maxLength={120} pattern=".*\S.*" title="Escreva o nome de quem está levando" autoCapitalize="words" autoComplete="off" value={nome} onChange={(x) => setNome(x.target.value)} /></label>
+            {outra && <label className="in"><span>Apartamento dela</span><Apto value={unidade} onChange={setUnidade} placeholder="A-101" /></label>}
             <button className="gigante" disabled={enviando}><Icon n="check" />{enviando ? 'Salvando…' : 'Entregar'}</button>
-            <button type="button" className="texto" onClick={() => setOutra(false)}>Voltar</button>
+            {outra && <button type="button" className="texto" onClick={() => setOutra(false)}>Voltar</button>}
           </form>
         )}
         <div className="tl">

@@ -54,7 +54,7 @@ export default function Lista({ modo }: { modo: 'pendentes' | 'historico' }) {
       <label className="busca"><Icon n="search" /><input type="search" placeholder="Apartamento ou nome" value={busca} onChange={(e) => setBusca(e.target.value)} /></label>
       {!pend && <small className="aviso">Ficam aqui por 30 dias depois da entrega.</small>}
       {erro && <p className="erro">{erro}</p>}
-      {pend && vis.length > 0 && <p className="dica">O morador veio buscar? Toque no nome dele.</p>}
+      {pend && vis.length > 0 && <p className="dica">O morador veio buscar? Toque na encomenda dele.</p>}
       {itens === null && <ul className="lista" aria-busy="true">{[0, 1, 2, 3].map((i) => <li key={i} className="sk-item sk" />)}</ul>}
       {itens && !vis.length && <p className="centro">{termo ? 'Nada encontrado' : pend ? 'Tudo entregue! Nenhuma encomenda esperando.' : 'Nenhuma encomenda entregue ainda.'}</p>}
       <ul className="lista">
@@ -63,7 +63,7 @@ export default function Lista({ modo }: { modo: 'pendentes' | 'historico' }) {
             <Link to={`/e/${e.id}`}>
               <Placa apto={e.apartamento} />
               <div className="tx">
-                <span>{e.destinatario}</span>
+                <span>{e.destinatario || 'Sem nome'}</span>
                 {pend ? <small className={Date.now() - new Date(e.recebido_em).getTime() > 48 * 36e5 ? 'atraso' : ''}>{rel(e.recebido_em)}{e.transportadora && ` · ${e.transportadora}`}</small>
                   : <small>Levou: {e.retirado_por_nome}, {fmt(e.retirado_em!)}</small>}
               </div>

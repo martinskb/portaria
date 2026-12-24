@@ -46,7 +46,7 @@ export default function Registrar() {
     if (passo !== 2) return
     let vivo = true
     supabase.from('encomendas').select('destinatario').eq('apartamento', apto).order('recebido_em', { ascending: false }).limit(30)
-      .then(({ data }) => { if (vivo) setConhecidos([...new Set((data ?? []).map((d) => d.destinatario as string))].slice(0, 4)) })
+      .then(({ data }) => { if (vivo) setConhecidos([...new Set((data ?? []).map((d) => d.destinatario as string).filter(Boolean))].slice(0, 4)) })
     return () => { vivo = false }
   }, [passo, apto])
 
@@ -79,10 +79,10 @@ export default function Registrar() {
   }
 
   if (pronto) return (
-    <Pronto acende titulo="Encomenda salva!" botoes={<>
+    <Pronto chega titulo="Encomenda salva!" botoes={<>
       <button className="gigante" onClick={inicio}>Voltar ao início</button>
       <button className="gigante claro" onClick={outra}><Icon n="cam" />Chegou outra</button>
-    </>}><Placa grande apto={apto} /><span>{nome.trim()}</span></Pronto>
+    </>}><Placa grande apto={apto} />{nome.trim() && <span>{nome.trim()}</span>}<small>Os outros porteiros já veem na lista.</small></Pronto>
   )
 
   return (
@@ -108,15 +108,15 @@ export default function Registrar() {
             <p className="dica">Já receberam no {apto}. Toque no nome:</p>
             {conhecidos.map((n) => <button key={n} type="button" className="escolha" onClick={() => { setNome(n); ir(3) }}><Icon n="user" />{n}</button>)}
           </div>}
-          <label className="in"><span>{conhecidos.length ? 'Ou escreva outro nome' : 'Nome do morador'}</span>
-            <input required maxLength={120} pattern=".*\S.*" title="Escreva o nome do morador" autoCapitalize="words" autoComplete="off" enterKeyHint="next" value={nome} onChange={(e) => setNome(e.target.value)} /></label>
-          <button className="gigante">Continuar</button>
+          <label className="in"><span>{conhecidos.length ? 'Ou escreva outro nome' : 'Nome do morador (se souber)'}</span>
+            <input maxLength={120} autoCapitalize="words" autoComplete="off" enterKeyHint="next" value={nome} onChange={(e) => setNome(e.target.value)} /></label>
+          <button className="gigante">{nome.trim() ? 'Continuar' : 'Continuar sem nome'}</button>
         </form>}
         {passo === 3 && <form className="form" onSubmit={(e) => { e.preventDefault(); salvar() }}>
           <h1>Está tudo certo?</h1>
           <div className="conferir">
             <button type="button" onClick={() => setCamera(true)} aria-label="Tirar outra foto"><img src={preview} alt="Foto da encomenda" /><small>Trocar foto</small></button>
-            <div><Placa grande apto={apto} /><span>{nome}</span></div>
+            <div><Placa grande apto={apto} /><span>{nome.trim() || 'Sem nome'}</span></div>
           </div>
           <fieldset><legend>Quem trouxe? <small>(se souber)</small></legend>
             <div className="fichas">{EMPRESAS.map((n) => <button key={n} type="button" aria-pressed={empresa === n} onClick={() => setEmpresa(empresa === n ? '' : n)}>{n}</button>)}</div>

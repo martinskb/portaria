@@ -587,17 +587,20 @@ input:focus, textarea:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pri
 .campo { border: 0; border-radius: 16px; background: var(--bg); padding: 0 18px; }
 .campo input { background: none; }
 
-/* Deu certo: a janela do morador acende ou apaga, com flor na jardineira */
+/* Deu certo: a encomenda entra na prateleira da portaria ou sai dela */
 .pronto { min-height: 74dvh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 16px; }
 .pronto > h1 { margin: 0; font-size: 2rem; }
 .pronto > svg { width: min(250px, 66vw); }
-.predio { fill: var(--placa); }
-.jan { fill: #0f3580; }
-.luz { fill: var(--sol); }
-.acende .luz { animation: aparecer .6s .35s ease-out backwards; }
-.apaga .luz { opacity: 0; animation: apagar .6s .45s ease-out backwards; }
-@keyframes apagar { from { opacity: 1; } }
-.caixilho { stroke: var(--placa); stroke-width: 3; }
+.estante { fill: var(--placa); }
+.vao { fill: #0f3580; }
+.cx rect { fill: #b98350; }
+.cx path { stroke: #f0dcae; stroke-width: 7; }
+.nossa rect { fill: var(--sol); }
+.nossa path { stroke: #fff3c9; stroke-width: 9; }
+.chega .nossa { animation: guarda .6s .3s var(--ease) backwards; }
+.sai .nossa { opacity: 0; animation: retira .7s .45s ease-in backwards; }
+@keyframes guarda { from { transform: translateY(-76px); opacity: 0; } }
+@keyframes retira { from { transform: none; opacity: 1; } to { transform: translateY(-14px) translateX(110px); opacity: 0; } }
 .vaso { fill: #d9824a; }
 .flor { transform-box: fill-box; transform-origin: 50% 100%; animation: brota .45s ease-out backwards; }
 .flor path { stroke: #7fd19b; stroke-width: 2.5; }

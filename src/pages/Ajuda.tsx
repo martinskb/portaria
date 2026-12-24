@@ -9,8 +9,8 @@ function Cena({ icones }: { icones: ('cam' | 'grid' | 'user' | 'check' | 'box' |
 
 const PAGINAS = [
   { titulo: 'Qual letra é melhor para você?', corpo: <><p>Toque em uma delas. A tela muda na hora.</p><Letra /></> },
-  { titulo: 'Quando chega uma encomenda', corpo: <><Cena icones={['cam', 'grid', 'check']} /><ol><li>Toque em <b>Chegou encomenda</b> e tire a foto.</li><li>Escolha o apartamento e o nome.</li><li>Confira e toque em <b>Salvar</b>.</li></ol></> },
-  { titulo: 'Quando o morador vem buscar', corpo: <><Cena icones={['box', 'users', 'check']} /><ol><li>No Início, toque no nome dele.</li><li>Diga quem veio buscar.</li><li>Toque em <b>Sim, entregar</b>.</li></ol></> },
+  { titulo: 'Quando chega uma encomenda', corpo: <><Cena icones={['cam', 'grid', 'check']} /><ol><li>Toque em <b>Chegou encomenda</b> e tire a foto.</li><li>Escolha o apartamento. O nome é só se souber.</li><li>Confira e toque em <b>Salvar</b>.</li></ol></> },
+  { titulo: 'Quando o morador vem buscar', corpo: <><Cena icones={['box', 'users', 'check']} /><ol><li>No Início, toque na encomenda dele.</li><li>Diga quem veio buscar.</li><li>Toque em <b>Sim, entregar</b>.</li></ol></> },
 ]
 
 export default function Ajuda({ onFechar }: { onFechar: () => void }) {
